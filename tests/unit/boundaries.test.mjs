@@ -1,0 +1,24 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { ESLint } from 'eslint'
+
+const eslint = new ESLint()
+for (const [filePath, source] of [
+  ['src/domain/routes.ts', "export * from 'astro'"],
+  [
+    'src/features/contact/Contact.astro',
+    "---\nimport data from '../../content/profile'\n---\n<p>{data}</p>",
+  ],
+  ['src/ui/widget.ts', "export * from '../server/delivery'"],
+  ['src/browser/locale.ts', "void import('../server/delivery')"],
+]) {
+  test(`${filePath} rejects a dependency across the boundary`, async () => {
+    const [result] = await eslint.lintText(source, { filePath })
+    assert.ok(
+      result.messages.some(
+        ({ ruleId }) => ruleId === 'no-restricted-imports' || ruleId === 'no-restricted-syntax',
+      ),
+      JSON.stringify(result.messages),
+    )
+  })
+}

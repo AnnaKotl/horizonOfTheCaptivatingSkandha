@@ -1,0 +1,59 @@
+@import 'tailwindcss' source('../');
+
+@font-face {
+  font-family: 'Fixel Text';
+  src: url('../assets/fonts/FixelText-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Fixel Display';
+  src: url('../assets/fonts/FixelDisplay-Medium.woff2') format('woff2');
+  font-weight: 500;
+  font-display: swap;
+}
+
+:root {
+  --ink: #060708;
+  --paper: #f6f7f8;
+  --muted: #adb1b7;
+  --accent: #20459a;
+  --accent-hover: #2957bb;
+  --ridge: #416bea;
+  --ice: #7896ff;
+  color-scheme: dark;
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+@theme inline {
+  --color-ink: var(--ink);
+  --color-paper: var(--paper);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-action-hover: var(--accent-hover);
+  --color-ice: var(--ice);
+  --font-sans: 'Fixel Text', Arial, sans-serif;
+  --font-display: 'Fixel Display', Arial, sans-serif;
+}
+
+body {
+  letter-spacing: -0.016em;
+  overflow-wrap: anywhere;
+}
+
+:focus-visible {
+  outline: 3px solid var(--ice);
+  outline-offset: 4px;
+}
+
+[tabindex='-1']:focus {
+  outline: none;
+}
+
+@media (forced-colors: active) {
+  :focus-visible {
+    outline-color: Highlight;
+  }
+}

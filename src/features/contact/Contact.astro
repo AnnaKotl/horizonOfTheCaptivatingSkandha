@@ -1,0 +1,67 @@
+---
+interface Props {
+  invitation: string
+  message: string
+  email: string
+}
+
+const { invitation, message, email } = Astro.props
+const [mailbox, domain] = email.split('@')
+---
+
+<section
+  id="contact"
+  tabindex="-1"
+  aria-labelledby="invitation"
+  class="grid min-h-svh items-center"
+>
+  <div class="mx-auto w-full min-w-0">
+    <h2 id="invitation" class="font-display font-medium leading-none tracking-[-0.065em]">
+      {invitation}
+    </h2>
+    <p class="mt-[1.3em] max-w-[32ch] leading-[1.4] text-[#d0d4d8]">{message}</p>
+    <address class="not-italic">
+      <a
+        class="flex flex-wrap items-center gap-y-1 border-y border-white/15 py-3 font-display font-medium hover:text-ice"
+        href={`mailto:${email}`}
+      >
+        <span
+          class="basis-[26%] whitespace-nowrap pe-3 font-sans text-[0.96em] font-normal text-muted"
+          lang="en"
+        >
+          Email
+        </span>
+        <span>
+          {mailbox}@<wbr />
+          {domain}
+        </span>
+      </a>
+    </address>
+  </div>
+</section>
+
+<style>
+  section {
+    background:
+      radial-gradient(ellipse at top right, #1f418c, transparent 56%),
+      linear-gradient(130deg, #121517, #08090b);
+    padding: 5.625rem max(5.5vw, env(safe-area-inset-left), env(safe-area-inset-right))
+      calc(7rem + env(safe-area-inset-bottom));
+  }
+  div {
+    max-width: 31rem;
+  }
+  h2 {
+    font-size: min(14vw, clamp(2.5rem, 5.55vw, 5.5rem));
+  }
+  p {
+    font-size: clamp(1.0625rem, 1.5vw, 1.5rem);
+  }
+  a {
+    margin-top: clamp(1.875rem, 4vw, 3.75rem);
+    font-size: clamp(0.9375rem, 1.22vw, 1.1875rem);
+    min-height: clamp(3.0625rem, 4.25vw, 4.5rem);
+    letter-spacing: -0.023em;
+    scroll-margin-block-end: min(20svh, calc(6rem + env(safe-area-inset-bottom)));
+  }
+</style>

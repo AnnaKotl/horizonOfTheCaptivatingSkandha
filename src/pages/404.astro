@@ -1,0 +1,30 @@
+---
+import { home, locales } from '../domain/routes'
+import { copy } from '../content/profile'
+import Page from '../layouts/Page.astro'
+---
+
+<Page locale="uk" title={`404 — ${copy.uk.missing} / ${copy.en.missing}`} skip={copy.uk.skip}>
+  <div class="grid min-h-svh place-content-center gap-8 px-6 text-center">
+    <h1 class="font-display font-medium tracking-tight">
+      <span class="block text-[clamp(5rem,16vw,10rem)] leading-none text-ice">404</span>
+      {locales.map((lang) => (
+        <span class="block text-2xl" lang={lang}>
+          {copy[lang].missing}
+        </span>
+      ))}
+    </h1>
+    <div class="flex flex-wrap justify-center gap-5">
+      {locales.map((lang) => (
+        <a
+          href={home(lang)}
+          lang={lang}
+          hreflang={lang}
+          class="p-3 underline underline-offset-4 hover:text-ice"
+        >
+          {copy[lang].back}
+        </a>
+      ))}
+    </div>
+  </div>
+</Page>

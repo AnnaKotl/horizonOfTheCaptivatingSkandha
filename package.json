@@ -1,0 +1,40 @@
+{
+  "name": "relief-portfolio",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "26.15.1",
+    "npm": "11.21.3"
+  },
+  "packageManager": "npm@11.21.3",
+  "scripts": {
+    "dev": "astro dev --host 127.0.0.1",
+    "build": "astro build",
+    "preview": "wrangler pages dev dist --ip 127.0.0.1 --port 8788 --compatibility-date 2026-12-01 --show-interactive-dev-session=false",
+    "format:check": "prettier --check .",
+    "lint": "eslint . --max-warnings 0",
+    "typecheck": "astro check && tsc --noEmit && tsc -p tsconfig.edge.json --noEmit",
+    "test:unit": "node --test tests/unit/*.test.mjs",
+    "test:e2e": "playwright test",
+    "check:fast": "node scripts/check-context.mjs && npm run format:check && npm run lint && npm run test:unit",
+    "check": "npm run check:fast && npm run typecheck && npm run build && node scripts/check-dist.mjs",
+    "ci": "npm run check && npm run test:e2e"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@cloudflare/workers-types": "5.20261225.1",
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.66.1",
+    "@tailwindcss/vite": "4.3.5",
+    "@types/node": "26.6.12",
+    "astro": "7.5.5",
+    "eslint": "10.17.0",
+    "eslint-plugin-astro": "3.2.3",
+    "prettier": "3.10.3",
+    "prettier-plugin-astro": "1.1.2",
+    "tailwindcss": "4.3.5",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.79.0",
+    "wrangler": "4.177.0"
+  }
+}

@@ -1,0 +1,37 @@
+---
+import type { GetStaticPaths } from 'astro'
+import { copy, profile } from '../content/profile'
+import { alternate, home, locales, localeSegment, type Locale } from '../domain/routes'
+import Contact from '../features/contact/Contact.astro'
+import Hero from '../features/hero/Hero.astro'
+import Page from '../layouts/Page.astro'
+import Header from '../ui/Header.astro'
+
+export const getStaticPaths = (() =>
+  locales.map((locale) => ({
+    params: { locale: localeSegment(locale) },
+    props: { locale },
+  }))) satisfies GetStaticPaths
+
+interface Props {
+  locale: Locale
+}
+
+const { locale } = Astro.props
+const text = copy[locale]
+const other = alternate(locale)
+---
+
+<Page locale={locale} title={`${text.name} — ${profile.role}`} skip={text.skip}>
+  <Header
+    slot="header"
+    name={text.name}
+    contact={text.contact}
+    locale={locale}
+    switchLabel={text.switchLanguage}
+    other={other}
+    href={home(other)}
+  />
+  <Hero role={profile.role} intro={text.intro} cta={text.cta} />
+  <Contact invitation={text.invitation} message={text.message} email={profile.email} />
+</Page>
