@@ -1,3 +1,4 @@
+import type { Approach } from '../features/approach/approach'
 import { alternate, casePath, home, type Locale } from '../domain/routes'
 import { gallery, type Selection } from '../features/work/gallery'
 import { mosaic, visibleFrame } from '../features/work/mosaic'
@@ -10,6 +11,7 @@ interface Origin {
   height: number
   width: number
   about: boolean
+  aboutOffset?: number | undefined
 }
 interface Visit {
   slug: string
@@ -44,7 +46,12 @@ function receive(): Transfer {
   return {}
 }
 
-export function studies(header: HTMLElement, reduced: MediaQueryList, stop: () => void) {
+export function studies(
+  header: HTMLElement,
+  reduced: MediaQueryList,
+  stop: () => void,
+  interview: Approach | undefined,
+) {
   const locale = document.documentElement.lang as Locale
   const language = header.querySelector<HTMLAnchorElement>('.language')!
   const work = document.getElementById('work')
@@ -88,8 +95,17 @@ export function studies(header: HTMLElement, reduced: MediaQueryList, stop: () =
     if (direct && transferred.visit) save()
   }
   function restore(origin: Origin) {
+    if (origin.about && interview) {
+      const same = innerWidth === origin.width && innerHeight === origin.height
+      interview.restoreLink(
+        origin.id,
+        same ? origin.aboutOffset : undefined,
+        same ? origin.top : undefined,
+      )
+      return
+    }
     let source = document.getElementById(origin.id)
-    if (source && !source.offsetWidth)
+    if (!origin.about && source && !source.offsetWidth)
       source =
         index?.querySelector<HTMLElement>(
           '[data-piece="' + source.dataset.piece + '"]:not(.desktop-only)',
@@ -139,7 +155,9 @@ export function studies(header: HTMLElement, reduced: MediaQueryList, stop: () =
     const bounds = link.getBoundingClientRect()
     const top = bounds.top + (bounds.height - link.offsetHeight) / 2
     const workOffset = -work.getBoundingClientRect().top
-    const about = !!link.closest('#about')
+    const section = link.closest('#about')
+    const about = !!section
+    const aboutOffset = section ? -section.getBoundingClientRect().top : undefined
     work.setAttribute('aria-busy', 'true')
     try {
       const key = existing?.selection.current ?? initial
@@ -169,6 +187,7 @@ export function studies(header: HTMLElement, reduced: MediaQueryList, stop: () =
         width: innerWidth,
         height: innerHeight,
         workOffset,
+        aboutOffset,
         about,
       }
       const entry: Visit = {

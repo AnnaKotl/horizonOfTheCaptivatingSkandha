@@ -1,6 +1,7 @@
 [
   {
     "id": "scope",
+    "tone": "gold",
     "caseId": "caviar-berry",
     "question": {
       "uk": "З чого почнемо?",
@@ -23,6 +24,7 @@
   },
   {
     "id": "team",
+    "tone": "pink",
     "caseId": "echocode",
     "question": {
       "uk": "Долучишся до команди?",
@@ -49,6 +51,7 @@
   },
   {
     "id": "audit",
+    "tone": "blue",
     "caseId": "bokko",
     "metricId": "places",
     "question": {
@@ -72,6 +75,7 @@
   },
   {
     "id": "support",
+    "tone": "periwinkle",
     "caseId": "caviar-berry",
     "question": {
       "uk": "Що після запуску?",
@@ -94,6 +98,7 @@
   },
   {
     "id": "ai",
+    "tone": "peach",
     "question": {
       "uk": "Як працюєш з AI?",
       "en": "How do you use AI?"

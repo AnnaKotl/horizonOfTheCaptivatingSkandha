@@ -1,57 +1,92 @@
 ---
+import Technology from './Technology.astro'
+import './approach.css'
+
+import type { AnswerPart } from '../../domain/portfolio'
+
 interface Props {
   heading: string
+  label: string
+  technologies: { icon: string; name: string }[]
   answers: {
     id: string
-    study: { name: string; slug: string; href: string } | undefined
+    tone: string
     question: string
-    body: string[]
+    title: string
+    note?: string | undefined
+    body: AnswerPart[][]
   }[]
 }
-const { heading, answers } = Astro.props
+const { heading, answers, label, technologies } = Astro.props
 ---
 
-<section id="about" class="chapter text-ink" tabindex="-1" aria-labelledby="about-title">
-  <div>
-    <h2 id="about-title">{heading}</h2>
-    {answers.map(({ id, study, question, body }) => (
-      <article class="grid gap-4 border-t border-black/20 py-7 md:grid-cols-[34%_1fr] md:gap-10">
-        <h3 class="font-display text-2xl font-medium tracking-tight">{question}</h3>
-        <div class="max-w-[60ch] space-y-3 text-[#363e46]">
-          {body.map((line) => (
-            <p>
-              {line.split('**').map((part, i) =>
-                i % 2 ? (
-                  <strong class="font-display font-medium text-ink">{part}</strong>
-                ) : study ? (
-                  part.split(study.name).map((segment, index) => (
-                    <>
-                      {index > 0 && (
-                        <a
-                          class="text-accent underline underline-offset-4"
-                          data-study={study.slug}
-                          href={study.href}
-                          id={'answer-' + id}
-                        >
-                          {study.name}
-                        </a>
-                      )}
-                      {segment}
-                    </>
-                  ))
-                ) : (
-                  part
-                ),
-              )}
-            </p>
+<section id="about" class="approach" aria-labelledby="about-title" tabindex="-1">
+  <div class="approach-stage">
+    <div class="approach-story">
+      <h2 id="about-title">{heading}</h2>
+      <div class="interview">
+        <div class="questions"></div>
+        <div class="answers">
+          {answers.map(({ id, tone, question, title, body, note }) => (
+            <article data-question={id} data-tone={tone}>
+              <h3>
+                <span>{question}</span>
+                <svg
+                  aria-hidden="true"
+                  width="22"
+                  height="22"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.75"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="m9 5 7 7-7 7" />
+                </svg>
+              </h3>
+              <div id={'reply-' + id} class="answer-panel">
+                <div class="answer-clip">
+                  <div class="response">
+                    <h4>{title}</h4>
+                    {body.map((line) => (
+                      <p>
+                        {line.map((part) =>
+                          part.kind === 'link' ? (
+                            <a
+                              id={'answer-' + id}
+                              href={part.href}
+                              data-study={part.slug}
+                              data-logo={part.logo}
+                            >
+                              {part.name}
+                            </a>
+                          ) : part.kind === 'strong' ? (
+                            <strong>{part.text}</strong>
+                          ) : (
+                            part.text
+                          ),
+                        )}
+                      </p>
+                    ))}
+                    {note && <small>{note}</small>}
+                  </div>
+                </div>
+              </div>
+            </article>
           ))}
         </div>
-      </article>
-    ))}
+      </div>
+    </div>
+    <div class="technologies" role="group" aria-label={label} tabindex="0">
+      <ul>
+        {technologies.map(({ name, icon }) => (
+          <li>
+            <Technology icon={icon} />
+            {name}
+          </li>
+        ))}
+      </ul>
+    </div>
   </div>
 </section>
-<style>
-  section {
-    background: linear-gradient(208deg, #dae4f9, white 38%);
-  }
-</style>

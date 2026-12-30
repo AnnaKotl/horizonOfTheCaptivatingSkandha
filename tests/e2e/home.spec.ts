@@ -21,6 +21,9 @@ for (const locale of locales) {
       }
       await expect(page.locator('#work li')).toHaveCount(6)
       await expect(page.locator('#about article')).toHaveCount(5)
+      await expect(page.locator('#about button')).toHaveCount(0)
+      await expect(page.locator('#about a[data-study]:visible')).toHaveCount(4)
+      await expect(page.locator('#about li')).toHaveCount(11)
       await expect(page.locator('#career li')).toHaveCount(6)
       await expect(page.locator('#personal article')).toHaveCount(2)
       await expect(page.locator('address a')).toHaveCount(4)

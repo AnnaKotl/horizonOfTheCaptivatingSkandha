@@ -89,7 +89,8 @@ test('all answers restore focus to their own link', async ({ page }) => {
   await page.goto('/#about')
   const links = page.locator('#about [data-study]')
   await expect(links).toHaveCount(4)
-  for (const link of await links.all()) {
+  for (const [index, link] of (await links.all()).entries()) {
+    await page.locator('#about button').nth(index).click()
     await link.click()
     await expect(page.locator('#case-name')).toBeFocused()
     await expect(page.locator('.case-back')).toHaveText('Підхід')
@@ -223,6 +224,8 @@ test('language change returns to the translated answer with its original focus',
   page,
 }) => {
   await page.goto('/#about')
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.locator('#question-support').click()
   await page.locator('#answer-support').click()
   await expect(page.locator('#work #case-name')).toBeFocused()
   await page.keyboard.press('ArrowRight')

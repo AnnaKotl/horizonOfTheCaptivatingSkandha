@@ -2,9 +2,18 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { parsePortfolio, readPortfolio } from '../../src/content/catalogue.ts'
 import { verifyResources } from '../../src/content/resources.ts'
-import { galleryOrder, fillValues } from '../../src/domain/portfolio.ts'
+import { galleryOrder, fillValues, answerParts } from '../../src/domain/portfolio.ts'
 import { casePath, locales } from '../../src/domain/routes.ts'
 
+test('answer links come from their token even when a name is repeated', () => {
+  const link = { name: 'Example', slug: 'sample', href: '/cases/sample/', logo: undefined }
+  assert.deepEqual(answerParts('Example {case} **{count}**', 'en', { count: 2 }, link), [
+    { kind: 'text', text: 'Example ' },
+    { kind: 'link', ...link },
+    { kind: 'text', text: ' ' },
+    { kind: 'strong', text: '2' },
+  ])
+})
 const raw = readPortfolio()
 const catalogue = parsePortfolio(raw)
 const store = (p) => p.cases.find((item) => item.id === 'caviar-berry')
@@ -86,6 +95,15 @@ for (const [label, mutate, expected] of [
     /inconsistent translations/,
   ],
   ['unsafe URL', (p) => (store(p).links[0].href = 'javascript:void(0)'), /links.0.href/],
+  [
+    'duplicate inline case',
+    (p) => {
+      for (const lang of locales) p.approach[0].body[0][lang] += ' {case}'
+    },
+    /case link/,
+  ],
+  ['broken emphasis', (p) => (p.approach[2].body[0].en += '**'), /emphasis/],
+  ['unknown answer tone', (p) => (p.approach[3].tone = 'invalid'), /tone/],
   ['dangling reference', (p) => (p.approach[0].caseId = 'unknown'), /caseId/],
   [
     'wrong career track',

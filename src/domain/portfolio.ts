@@ -177,6 +177,32 @@ export function fillValues(text: string, locale: Locale, values: Record<string, 
   })
 }
 
+interface AnswerLink {
+  name: string
+  slug: string
+  href: string
+  logo: string | undefined
+}
+export type AnswerPart = { kind: 'text' | 'strong'; text: string } | ({ kind: 'link' } & AnswerLink)
+
+export function answerParts(
+  line: string,
+  locale: Locale,
+  facts: Record<string, number | string>,
+  link?: AnswerLink,
+): AnswerPart[] {
+  const parts: AnswerPart[] = []
+  let strong = false
+  for (const token of line.split(/(\*\*|\{case\})/)) {
+    if (!token) continue
+    if (token === '**') strong = !strong
+    else if (token === '{case}' && link) parts.push({ kind: 'link', ...link })
+    else parts.push({ kind: strong ? 'strong' : 'text', text: fillValues(token, locale, facts) })
+  }
+  if (strong) throw new Error('Unmatched emphasis in answer')
+  return parts
+}
+
 function validateText(id: string, parts: LocalText[], values: Record<string, string | number>) {
   const keys = (text: string) =>
     [...text.matchAll(/\{([^{}]+)\}/g)]
@@ -240,8 +266,13 @@ export function checkText(data: Content) {
   for (const a of data.approach) {
     const project = data.cases.find((p) => p.id === a.caseId)
     const metric = project?.metrics.find((m) => m.id === a.metricId)
-    if (project && !a.body.some((t) => t.uk.includes('{case}')))
-      throw new Error(a.id + ': missing case link')
+    for (const locale of locales) {
+      const lines = a.body.map((part) => part[locale])
+      for (const line of lines)
+        answerParts(line, locale, project ? { case: project.name, ...metric?.values } : {})
+      if ((lines.join('\n').match(/\{case\}/g)?.length ?? 0) !== (project ? 1 : 0))
+        throw new Error(a.id + ': invalid case link count')
+    }
     validateText(a.id, a.body, project ? { case: project.name, ...metric?.values } : {})
   }
 }

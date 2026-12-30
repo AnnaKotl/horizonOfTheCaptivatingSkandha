@@ -22,13 +22,19 @@ interface Props {
 }
 
 const { locale } = Astro.props
-const { text, cv, projects, answers, channels, stages, independent } = homeContent(locale)
+const { text, cv, projects, answers, technologies, channels, stages, independent } =
+  homeContent(locale)
 ---
 
 <Portfolio locale={locale} title={`${text.name} — ${profile.role}`}>
   <Hero role={profile.role} intro={text.intro} cta={text.cta} />
   <Work heading={text.work} projects={projects} />
-  <Approach heading={text.how} answers={answers} />
+  <Approach
+    heading={text.how}
+    answers={answers}
+    technologies={technologies}
+    label={text.technologies}
+  />
   <Contact
     channels={channels}
     invitation={text.invitation}

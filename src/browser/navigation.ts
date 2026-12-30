@@ -1,3 +1,4 @@
+import { approach } from '../features/approach/approach'
 import { studies } from './studies'
 import { home, type Locale } from '../domain/routes'
 import { sections } from '../domain/sections'
@@ -14,7 +15,13 @@ export function navigation(header: HTMLElement, reduced: MediaQueryList) {
   const initial = performance.getEntriesByType('navigation')[0] as
     PerformanceNavigationTiming | undefined
   let pinned = initial?.type === 'navigate' ? destination(location.hash) : undefined
-  let offset = localePosition(pinned)
+  const about = document.getElementById('about')
+  const aboutIndex = about ? targets.indexOf(about) : -1
+  const interview = about ? approach(about, reduced) : undefined
+  const position = localePosition(pinned)
+  let offset = position.offset
+  if (pinned === about && position.reading) interview?.restore(position.reading)
+  let aboutHeight = 0
   let positions: number[] = []
   let current = ''
   let frame = 0
@@ -32,6 +39,7 @@ export function navigation(header: HTMLElement, reduced: MediaQueryList) {
     const start = Math.max(81, Math.min(h * 0.132, positions[1]! * 0.36 - 158))
     const travel = Math.max(0, h - 192 - start)
     const railY = start + (reduced.matches ? 0 : travel * Math.min(1, Math.max(0, y) / limit))
+    interview?.update(y - positions[aboutIndex]!, h, aboutHeight)
     header.toggleAttribute('data-compact', y > 24)
     if (rail.style.getPropertyValue('--rail-y') !== railY + 'px')
       rail.style.setProperty('--rail-y', railY + 'px')
@@ -46,6 +54,8 @@ export function navigation(header: HTMLElement, reduced: MediaQueryList) {
     if (!frame) frame = requestAnimationFrame(refresh)
   }
   function measure() {
+    interview?.measure()
+    aboutHeight = about?.offsetHeight ?? 0
     positions = targets.map((node) => node.getBoundingClientRect().top + scrollY)
     if (pinned) {
       const top = positions[targets.indexOf(pinned)]! + Math.min(offset, pinned.offsetHeight - 1)
@@ -60,7 +70,7 @@ export function navigation(header: HTMLElement, reduced: MediaQueryList) {
     pinned = undefined
     offset = 0
   }
-  const cases = studies(header, reduced, stop)
+  const cases = studies(header, reduced, stop, interview)
   document.addEventListener('keydown', cases.key)
   document.addEventListener('click', (event) => {
     const link = event.target instanceof Element ? event.target.closest('a') : null
@@ -86,7 +96,12 @@ export function navigation(header: HTMLElement, reduced: MediaQueryList) {
               positions.findLastIndex((top) => top <= scrollY + 1),
             )
       const target = targets[index]!
-      rememberLocale(language, target, scrollY - positions[index]!)
+      rememberLocale(
+        language,
+        target,
+        scrollY - positions[index]!,
+        target === about ? interview?.reading() : undefined,
+      )
       return
     }
     if (!link.getAttribute('href')?.startsWith('#')) return
@@ -99,6 +114,7 @@ export function navigation(header: HTMLElement, reduced: MediaQueryList) {
       if (intent !== version) return
       if (location.hash !== link.hash)
         history.pushState(null, '', home(document.documentElement.lang as Locale) + link.hash)
+      if (node === about) interview?.reset()
       pinned = node
       node.focus({ preventScroll: true })
       measure()
@@ -136,7 +152,7 @@ export function navigation(header: HTMLElement, reduced: MediaQueryList) {
   if (!document.getElementById('top')) return
   reduced.addEventListener('change', () => {
     stop()
-    schedule()
+    measure()
   })
   window.addEventListener('scroll', schedule, { passive: true })
   window.addEventListener('pageshow', (event) => {
@@ -148,5 +164,6 @@ export function navigation(header: HTMLElement, reduced: MediaQueryList) {
   window.addEventListener('resize', measure)
   const observer = new ResizeObserver(measure)
   for (const node of targets) observer.observe(node)
+  if (interview) observer.observe(interview.stage)
   measure()
 }

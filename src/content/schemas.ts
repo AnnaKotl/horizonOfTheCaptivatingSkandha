@@ -90,6 +90,7 @@ const career = z.strictObject({
   description: translation,
 })
 const answer = z.strictObject({
+  tone: z.enum(['gold', 'pink', 'blue', 'periwinkle', 'peach']),
   id,
   question: translation,
   title: translation,
@@ -139,7 +140,26 @@ export const portfolioSchema = z.strictObject({
   topics: z.array(topic).length(3),
   skills: z.strictObject({
     groups: z.array(z.strictObject({ name: text, items: z.array(skill).min(1) })).min(1),
-    technologies: z.array(z.strictObject({ icon: id, name: text })).min(1),
+    technologies: z
+      .array(
+        z.strictObject({
+          icon: z.enum([
+            'app-store',
+            'firebase',
+            'cloud',
+            'search',
+            'typescript',
+            'react',
+            'next',
+            'cloudflare',
+            'vitals',
+            'fps',
+            'github',
+          ]),
+          name: text,
+        }),
+      )
+      .min(1),
     interests: z.array(z.strictObject({ icon: id, name: translation })).min(1),
   }),
 })

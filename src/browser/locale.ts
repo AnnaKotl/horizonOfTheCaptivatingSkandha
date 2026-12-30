@@ -1,14 +1,26 @@
+import type { Reading } from '../features/approach/steps'
 const key = 'relief:locale-position'
 
-export function rememberLocale(link: HTMLAnchorElement, target: HTMLElement, offset: number) {
+export function rememberLocale(
+  link: HTMLAnchorElement,
+  target: HTMLElement,
+  offset: number,
+  reading?: Reading,
+) {
   link.hash = target.id === 'top' && offset < 1 ? '' : target.id
   try {
-    sessionStorage.setItem(key, JSON.stringify({ url: link.href, offset, time: Date.now() }))
+    sessionStorage.setItem(
+      key,
+      JSON.stringify({ url: link.href, offset, reading, time: Date.now() }),
+    )
   } catch {
     // The fragment still reaches the section when storage is unavailable.
   }
 }
-export function localePosition(target: HTMLElement | undefined) {
+export function localePosition(target: HTMLElement | undefined): {
+  offset: number
+  reading?: Reading
+} {
   try {
     const raw = sessionStorage.getItem(key)
     sessionStorage.removeItem(key)
@@ -19,10 +31,10 @@ export function localePosition(target: HTMLElement | undefined) {
         Date.now() - position.time < 15000 &&
         Number.isFinite(position.offset)
       )
-        return Math.max(0, position.offset)
+        return { offset: Math.max(0, position.offset), reading: position.reading }
     }
   } catch {
-    return 0
+    return { offset: 0 }
   }
-  return 0
+  return { offset: 0 }
 }
