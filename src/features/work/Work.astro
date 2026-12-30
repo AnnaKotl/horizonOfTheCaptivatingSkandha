@@ -1,5 +1,6 @@
 ---
 import './mosaic.css'
+import studyStyles from './study.css?url'
 import type { Mosaic } from './model'
 
 interface Props {
@@ -20,7 +21,7 @@ const bands = [
 ---
 
 <section id="work" aria-labelledby="work-title" tabindex="-1">
-  <div class="work-index">
+  <div class="work-index" data-styles={studyStyles}>
     <h2 id="work-title" class="sr-only">
       {heading}
     </h2>

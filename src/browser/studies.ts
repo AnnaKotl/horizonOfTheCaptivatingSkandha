@@ -53,6 +53,7 @@ export function studies(
   stop: () => void,
   interview: Approach | undefined,
 ) {
+  const { signal } = reduced
   const locale = document.documentElement.lang as Locale
   const language = header.querySelector<HTMLAnchorElement>('.language')!
   const work = document.getElementById('work')
@@ -146,6 +147,23 @@ export function studies(
     visit = undefined
     refresh?.()
   }
+  let styleReady: Promise<void> | undefined
+  function loadStudyStyles() {
+    return (styleReady ??= new Promise<void>((resolve, reject) => {
+      const link = document.createElement('link')
+      link.rel = 'stylesheet'
+      link.href = index!.dataset.styles!
+      link.dataset.studyStyle = ''
+      link.onload = () => resolve()
+      link.onerror = () => {
+        link.remove()
+        styleReady = undefined
+        reject(new Error('Case styles unavailable'))
+      }
+      document.head.append(link)
+      signal.addEventListener('abort', () => link.remove())
+    }))
+  }
   async function open(link: HTMLAnchorElement, existing?: Visit) {
     if (!work || !index) return
     cancel()
@@ -171,7 +189,10 @@ export function studies(
           once: true,
         })
       }
-      const page = await fetchStudy(locale, slug, pending.signal)
+      const [page] = await Promise.all([
+        fetchStudy(locale, slug, pending.signal),
+        loadStudyStyles(),
+      ])
       if (pending.signal.aborted) return
       const selection = selectFrame(
         page.root,
@@ -217,7 +238,13 @@ export function studies(
       if (!reduced.matches && !existing) unfold(node, about ? undefined : rect, entry.right)
     } catch {
       if (!pending.signal.aborted) {
-        if (existing) location.reload()
+        const draft = document.querySelector('#contact[data-draft]')
+        if (draft) {
+          if (existing) history.replaceState(null, '', home(locale) + '#work')
+          const alert = draft.querySelector<HTMLElement>('[data-translation-error]')!
+          alert.textContent = alert.dataset.translationError!
+          link.focus({ preventScroll: true })
+        } else if (existing) location.reload()
         else location.assign(link.href)
       }
     } finally {
@@ -244,7 +271,7 @@ export function studies(
         stop()
         requestAnimationFrame(() => restore(restored))
       },
-      { once: true },
+      { once: true, signal },
     )
   }
   function back() {
@@ -303,6 +330,15 @@ export function studies(
     }
     return !!origin
   }
+  function dismiss(event: Event) {
+    const menu = article?.querySelector<HTMLDetailsElement>('.more-cases[open]')
+    const target = event.target as Node
+    // WebKit focuses the enclosing section on pointerdown before a link receives its click.
+    if (menu && !menu.contains(target) && !(event.type === 'focusin' && target.contains(menu)))
+      menu.open = false
+  }
+  document.addEventListener('pointerdown', dismiss, { signal })
+  document.addEventListener('focusin', dismiss, { signal })
   function key(event: KeyboardEvent) {
     if (
       event.defaultPrevented ||
@@ -321,7 +357,12 @@ export function studies(
         menu.querySelector('summary')!.focus()
       } else if (request) cancel()
       else back()
-    } else if (album && article && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
+    } else if (
+      album &&
+      article &&
+      !article.querySelector('.more-cases[open]') &&
+      (event.key === 'ArrowLeft' || event.key === 'ArrowRight')
+    ) {
       const rect = article.getBoundingClientRect()
       if (rect.bottom <= 0 || rect.top >= innerHeight) return
       event.preventDefault()
@@ -335,9 +376,17 @@ export function studies(
       for (const animation of article?.getAnimations({ subtree: true }) ?? []) animation.cancel()
     }
   })
-  window.addEventListener('pagehide', () => {
+  window.addEventListener(
+    'pagehide',
+    () => {
+      cancel()
+      album?.pause()
+    },
+    { signal },
+  )
+  signal.addEventListener('abort', () => {
     cancel()
-    album?.pause()
+    album?.destroy()
   })
-  return { click, pop, key }
+  return { click, pop, key, current: () => visit }
 }

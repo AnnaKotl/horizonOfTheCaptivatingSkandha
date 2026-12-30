@@ -1,5 +1,5 @@
 import listing from './listing.txt?raw'
-import { context, mix } from './pixels'
+import { context } from './pixels'
 import { typing } from './timeline'
 
 const rows = listing.split('\n')
@@ -33,7 +33,7 @@ export function stream(root: HTMLElement, signal: AbortSignal) {
   reel.className = 'text'
   const caret = document.createElement('span')
   caret.textContent = '▏'
-  const cells = [...tokens, ...tokens].map((parts) => {
+  for (const parts of [...tokens, ...tokens]) {
     const row = document.createElement('div')
     row.className = 'line'
     for (const { tag, word } of parts) {
@@ -42,39 +42,18 @@ export function stream(root: HTMLElement, signal: AbortSignal) {
       row.append(el)
     }
     reel.append(row)
-    return row
-  })
+  }
   src.append(reel)
   let last = -1,
     lastCount = -1,
     lastY = -1,
-    base = 0,
-    offsets: number[] = [],
-    y = 0
+    y = -1
   let priorBlink = false,
     hot = false
-  function move() {
-    reel.style.transform = 'translateY(' + (base - y) + 'px)'
-  }
-  function resize() {
-    const h = src.clientHeight
-    offsets = cells.map((c) => c.offsetTop)
-    base = h * (h < 200 ? 0.76 : 0.86)
-    if (last >= 0) {
-      y = offsets[last]!
-      move()
-    }
-  }
-  const observer = new ResizeObserver(resize)
-  observer.observe(src)
-  signal.addEventListener('abort', () => {
-    observer.disconnect()
-    reel.remove()
-  })
-  resize()
+  signal.addEventListener('abort', () => reel.remove())
   function write(pos: number, count: number) {
-    const row = cells[pos]!
-    for (const [i, { word, start }] of tokens[pos % total]!.entries()) {
+    const row = reel.lastElementChild!
+    for (const [i, { word, start }] of tokens[pos]!.entries()) {
       const cell = row.children[i]!,
         text = word.slice(0, Math.max(0, count - start))
       if (cell.textContent !== text) cell.textContent = text
@@ -82,31 +61,29 @@ export function stream(root: HTMLElement, signal: AbortSignal) {
   }
   return (t: number, age: number, still: boolean) => {
     const { index, count, progress, blink } = clock.read(t, still)
-    const pos = index + total
-    const offset = mix(offsets[pos - 1]!, offsets[pos]!, progress)
-    const current = cells[pos]!
-    if (last !== pos) {
+    if (last !== index) {
       if (last >= 0) {
-        cells[last]!.classList.remove('hot')
+        reel.lastElementChild!.classList.remove('hot')
         write(last, Infinity)
       }
-      for (let i = total; i < cells.length; i++)
-        cells[i]!.style.visibility = i > pos ? 'hidden' : 'visible'
-      current.append(caret)
+      // Recycle complete rows above the mask, keeping two cycles of history.
+      const advance = (index - last + total) % total
+      for (let i = 0; i < advance; i++) reel.append(reel.firstElementChild!)
+      reel.lastElementChild!.append(caret)
     }
-    if (offset !== y) {
-      y = offset
-      move()
+    if (y !== progress) {
+      y = progress
+      reel.style.transform = 'translateY(' + (1 - progress) + 'lh)'
     }
-    if (last !== pos || lastCount !== count) write(pos, count)
-    if (last !== pos || blink !== priorBlink) caret.style.opacity = blink ? '1' : '0'
-    if (last !== pos || hot !== age < 0.65) {
+    if (last !== index || lastCount !== count) write(index, count)
+    if (last !== index || blink !== priorBlink) caret.style.opacity = blink ? '1' : '0'
+    if (last !== index || hot !== age < 0.65) {
       hot = age < 0.65
-      current.classList.toggle('hot', hot)
+      reel.lastElementChild!.classList.toggle('hot', hot)
     }
     const baseline = 205 + (1 - progress) * 21
-    if (last === pos && count === lastCount && blink === priorBlink && lastY === baseline) return
-    last = pos
+    if (last === index && count === lastCount && blink === priorBlink && lastY === baseline) return
+    last = index
     lastCount = count
     lastY = baseline
     priorBlink = blink

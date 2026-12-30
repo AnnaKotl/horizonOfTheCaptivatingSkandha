@@ -1,4 +1,5 @@
 ---
+import './study.css'
 import type { Study } from './model'
 import { casePath, home, type Locale } from '../../domain/routes'
 import Device from './Device.astro'
@@ -26,6 +27,33 @@ const { study, locale, text, others } = Astro.props
     </svg>
     <span>{text.work}</span>
   </a>
+  <div class="case-switcher">
+    {others.length > 0 && (
+      <details class="more-cases">
+        <summary>
+          <span>{text.moreCases}</span>
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            aria-hidden="true"
+          >
+            <path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z" />
+          </svg>
+        </summary>
+        <ul>
+          {others.map(({ name, slug }) => (
+            <li>
+              <a href={casePath(locale, slug)}>{name}</a>
+            </li>
+          ))}
+        </ul>
+      </details>
+    )}
+  </div>
   <div class="study-grid">
     <div class="study-head">
       <h1 id="case-name" tabindex="-1">
@@ -86,31 +114,6 @@ const { study, locale, text, others } = Astro.props
           </a>
         ))}
       </details>
-      {others.length > 0 && (
-        <details class="more-cases">
-          <summary>
-            {text.moreCases}
-            <svg
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.6"
-              aria-hidden="true"
-            >
-              <path d="m5 9 7 7 7-7" />
-            </svg>
-          </summary>
-          <ul>
-            {others.map(({ name, slug }) => (
-              <li>
-                <a href={casePath(locale, slug)}>{name}</a>
-              </li>
-            ))}
-          </ul>
-        </details>
-      )}
     </figure>
     <div class="story-copy">
       <h2>{study.headline}</h2>

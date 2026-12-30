@@ -87,6 +87,7 @@ test('container threshold, live resize and preserved window position', async ({ 
         ratio: image.width / image.height,
         large: code.x >= image.right - 1,
         h: code.height,
+        step: parseFloat(getComputedStyle(el.querySelector('.source')!).lineHeight),
         overflow: document.documentElement.scrollWidth - innerWidth,
       }
     }, w)
@@ -94,6 +95,8 @@ test('container threshold, live resize and preserved window position', async ({ 
     expect(size.ratio).toBeCloseTo(420 / 264, 2)
     expect(size.large).toBe(w > 860)
     expect(size.overflow).toBe(0)
+    if (w >= 1175) expect(size.h / size.step).toBeGreaterThan(47)
+    if (w <= 860) expect(size.step).toBeGreaterThanOrEqual(20)
     if (w <= 860) expect(size.h).toBeCloseTo(Math.min(168, Math.max(128, 0.22 * w)), 1)
   }
   await scene.evaluate((el) => scrollTo(0, scrollY + el.getBoundingClientRect().top - 85))

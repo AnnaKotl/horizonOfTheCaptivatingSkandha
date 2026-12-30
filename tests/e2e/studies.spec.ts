@@ -268,6 +268,7 @@ for (const locale of locales) {
       const menu = page.locator('.more-cases')
       const summary = menu.locator('summary')
       await expect(summary).toHaveText(locale === 'uk' ? 'Інші кейси' : 'Other cases')
+      await expect(page.locator('.study-media .more-cases')).toHaveCount(0)
       await summary.press('Enter')
       await expect(menu.locator('a:visible')).toHaveCount(5)
       await expect
@@ -298,4 +299,44 @@ test('a visible gallery advances until the visitor takes control', async ({ page
   await expect(shot).toHaveAttribute('data-shot', first!)
   await page.clock.fastForward(7000)
   await expect(shot).toHaveAttribute('data-shot', first!)
+})
+
+test('the case switcher follows the opening side and dismisses independently', async ({
+  page,
+  browserName,
+}) => {
+  await page.setViewportSize({ width: 1496, height: 816 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/#work')
+  const tab = page.locator('.more-cases summary')
+  for (const right of [true, false]) {
+    const id = await page.locator('.tile[data-study]:visible').evaluateAll(
+      (tiles, right) =>
+        tiles.find((t) => {
+          const box = t.getBoundingClientRect()
+          return box.x + box.width / 2 > innerWidth / 2 === right
+        })?.id,
+      right,
+    )
+    await page.locator('#' + id).press('Enter')
+    await expect(tab).toBeVisible()
+    const edge = await tab.evaluate((el, right) => {
+      const box = el.getBoundingClientRect()
+      return right ? innerWidth - box.right : box.left
+    }, right)
+    expect(Math.abs(edge)).toBeLessThan(1)
+    await tab.press('Enter')
+    const shot = page.locator('.screen-area [data-shot]').first()
+    const original = await shot.getAttribute('data-shot')
+    await page.keyboard.press('ArrowRight')
+    await expect(shot).toHaveAttribute('data-shot', original!)
+    await page.keyboard.press(
+      browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab',
+    )
+    await expect(page.locator('.more-cases a').first()).toBeFocused()
+    await page.locator('#case-name').click()
+    await expect(page.locator('.more-cases[open]')).toHaveCount(0)
+    await page.keyboard.press('Escape')
+    await expect(page).toHaveURL('/#work')
+  }
 })

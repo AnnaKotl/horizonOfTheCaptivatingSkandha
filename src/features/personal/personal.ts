@@ -56,9 +56,14 @@ export function personal(root: HTMLElement, reduced: Motion, saved?: PersonalPos
     clear()
     for (const preview of cards.values()) preview.pause()
   }
-  new IntersectionObserver(([entry]) => {
+  const visibility = new IntersectionObserver(([entry]) => {
     if (!entry?.isIntersecting) clear()
-  }).observe(root)
+  })
+  visibility.observe(root)
+  reduced.signal.addEventListener('abort', () => {
+    observer.disconnect()
+    visibility.disconnect()
+  })
   reduced.addEventListener('change', pause)
   reduced.addEventListener('pause', () => {
     if (reduced.paused) pause()

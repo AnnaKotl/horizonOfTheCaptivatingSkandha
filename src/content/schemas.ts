@@ -1,3 +1,4 @@
+import { topicIds } from '../domain/contact.ts'
 import { z } from 'astro/zod'
 
 const text = z.string().trim().min(1)
@@ -100,7 +101,7 @@ const answer = z.strictObject({
   metricId: id.optional(),
 })
 const topic = z.strictObject({
-  id: z.enum(['vacancy', 'project', 'consultation']),
+  id: z.enum(topicIds),
   label: translation,
   question: translation,
   hint: translation,

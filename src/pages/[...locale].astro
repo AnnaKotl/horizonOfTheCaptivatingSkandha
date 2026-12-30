@@ -31,6 +31,7 @@ const {
   answers,
   technologies,
   channels,
+  topics,
   stages,
   groups,
   independent,
@@ -47,12 +48,7 @@ const {
     technologies={technologies}
     label={text.technologies}
   />
-  <Contact
-    channels={channels}
-    invitation={text.invitation}
-    message={text.message}
-    email={profile.email}
-  />
+  <Contact {text} {channels} {topics} email={profile.email} />
   <Career {text} {stages} {groups} {cv} role={profile.role} />
   <Personal
     heading={text.personal}

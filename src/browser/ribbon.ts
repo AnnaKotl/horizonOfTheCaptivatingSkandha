@@ -60,10 +60,16 @@ export function ribbon(band: HTMLElement, motion: Motion, reverse = false, manua
   const size = new ResizeObserver(setup)
   size.observe(row)
   size.observe(band)
-  new IntersectionObserver(([e]) => {
+  const visibility = new IntersectionObserver(([e]) => {
     visible = !!e?.isIntersecting
     sync()
-  }).observe(band)
+  })
+  visibility.observe(band)
+  motion.signal.addEventListener('abort', () => {
+    size.disconnect()
+    visibility.disconnect()
+    stop()
+  })
   motion.addEventListener('change', setup)
   motion.addEventListener('pause', sync)
   band.addEventListener('pointerenter', (e) => {

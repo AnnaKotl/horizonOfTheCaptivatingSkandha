@@ -17,7 +17,7 @@ export function visibleFrame(link: HTMLAnchorElement) {
   return link.dataset.current
 }
 
-function highlight(wall: HTMLElement) {
+function highlight(wall: HTMLElement, signal: AbortSignal) {
   const fine = matchMedia('(hover:hover) and (pointer:fine)')
   const links = Array.from(wall.querySelectorAll<HTMLElement>('[data-piece]'))
   let current: string | undefined
@@ -32,7 +32,7 @@ function highlight(wall: HTMLElement) {
   }
   for (const event of ['pointerover', 'pointerleave', 'focusin', 'focusout'])
     wall.addEventListener(event, sync)
-  fine.addEventListener('change', sync)
+  fine.addEventListener('change', sync, { signal })
 }
 
 function load(image: HTMLImageElement, width: number) {
@@ -202,7 +202,8 @@ export function mosaic(root: HTMLElement, reduced: Motion) {
   }
   wall.addEventListener('load', onPreview, true)
   wall.addEventListener('error', onPreview, true)
-  highlight(wall)
+  const { signal } = reduced
+  highlight(wall, signal)
   wall.hidden = false
   list.hidden = true
   measure()
@@ -210,8 +211,13 @@ export function mosaic(root: HTMLElement, reduced: Motion) {
   // Changing glide can resize an observed ancestor in WebKit.
   const resize = new ResizeObserver(() => requestAnimationFrame(measure))
   resize.observe(wall)
-  window.addEventListener('scroll', schedule, { passive: true })
-  window.addEventListener('resize', measure)
+  window.addEventListener('scroll', schedule, { passive: true, signal })
+  window.addEventListener('resize', measure, { signal })
+  signal.addEventListener('abort', () => {
+    observer.disconnect()
+    resize.disconnect()
+    cancelAnimationFrame(frame)
+  })
   wall.addEventListener('focusin', schedule)
   reduced.addEventListener('change', measure)
   return measure

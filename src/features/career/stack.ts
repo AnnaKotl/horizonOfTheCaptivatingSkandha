@@ -32,6 +32,7 @@ export function stack(
   const interrupt = () => {
     follow = false
   }
+  reduced.signal.addEventListener('abort', () => cancelAnimationFrame(frame))
   summary.onclick = (e) => {
     e.preventDefault()
     cancelAnimationFrame(frame)

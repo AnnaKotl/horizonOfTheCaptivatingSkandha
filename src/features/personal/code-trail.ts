@@ -116,9 +116,14 @@ export function codeTrail(root: HTMLElement, reduced: Motion) {
     point = undefined
     x = y = -900
   })
-  precise.addEventListener('change', clear)
-  new ResizeObserver(() => {
+  precise.addEventListener('change', clear, { signal: reduced.signal })
+  const size = new ResizeObserver(() => {
     if (context) clear()
-  }).observe(root)
+  })
+  size.observe(root)
+  reduced.signal.addEventListener('abort', () => {
+    size.disconnect()
+    clear()
+  })
   return clear
 }

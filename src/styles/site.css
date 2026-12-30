@@ -59,39 +59,9 @@ body {
   }
 }
 
-.chapter {
-  padding: clamp(6rem, 10vw, 10rem) max(8vw, env(safe-area-inset-left), env(safe-area-inset-right))
-    calc(7rem + env(safe-area-inset-bottom));
-  font-size: clamp(1rem, 1.35vw, 1.375rem);
-  line-height: 1.45;
-}
-.chapter > div {
-  max-width: 71rem;
-  margin-inline: auto;
-}
-.chapter h2 {
-  @apply font-display font-medium;
-  font-size: clamp(2.5rem, 6.2vw, 6.25rem);
-  line-height: 1.02;
-  letter-spacing: -0.06em;
-  margin-bottom: 0.75em;
-}
-.chapter a {
-  scroll-margin-block: 6rem;
-}
-.chapter.bg-paper,
 #about {
   color-scheme: light;
 }
-.chapter a:focus-visible {
-  outline-color: var(--accent);
-}
-@media (width < 670px) {
-  .chapter {
-    padding-inline: max(5.5vw, env(safe-area-inset-left), env(safe-area-inset-right));
-  }
-}
-
 ::view-transition {
   pointer-events: none;
 }

@@ -7,8 +7,8 @@
     "stage": "in-development",
     "href": "https://annakotl.github.io/upTilt/uk/",
     "description": {
-      "uk": "Створюю двомовний атлас, якого мені бракувало на старті навчання FPV. Змоделювала дрон і пульт у 3D, щоб показати, як рухи стиків впливають на політ.",
-      "en": "I’m learning to fly FPV and building an atlas in Ukrainian and English. I modelled the drone and radio in 3D and use interactive diagrams to show how stick movements affect flight."
+      "uk": "Створюю двомовний атлас, якого мені бракувало на старті навчання FPV. Змоделювала дрон і пульт у 3D, щоб показати, як рухи стиків впливають на політ. Зібрала базу знань з інтерактивними схемами.",
+      "en": "I’m building the bilingual atlas I wanted when I started flying FPV. I modelled the drone and radio in 3D to show how stick movements affect flight. I also built a knowledge base with interactive diagrams."
     },
     "scenes": [["flight"], ["gate"], ["plan"], ["goggles"]],
     "frames": [

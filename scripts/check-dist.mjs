@@ -37,17 +37,21 @@ const fixed = new Set([
 const files = readdirSync('dist', { recursive: true }).map((path) => path.replaceAll('\\', '/'))
 const read = (path) => readFileSync('dist/' + path, 'utf8')
 const scripts = files.filter((path) => path.endsWith('.js'))
-assert.equal(scripts.length, 2, 'Expected one entry and one deferred scene')
+assert.equal(scripts.length, 3, 'Expected one entry, contact and scene')
 const scene = scripts.find((path) => /^_astro\/window\.[\w-]+\.js$/.test(path))
 assert(scene, 'Missing deferred scene')
-const entry = scripts.find((path) => path !== scene)
+const contact = scripts.find((path) => /^_astro\/form\.[\w-]+\.js$/.test(path))
+assert(contact, 'Missing deferred form')
+const entry = scripts.find((path) => path !== scene && path !== contact)
+assert(read(entry).includes('./' + contact.slice(7)))
+fixed.add(contact)
 assert(read(entry).includes('./' + scene.slice(7)))
 fixed.add(scene)
 assert.match(entry, /^_astro\/[\w.-]+\.astro_astro_type_script_index_0_lang\.[\w-]+\.js$/)
 fixed.add(entry)
 const moduleTag = '<script type="module" src="/' + entry + '"></script>'
 const initial = gzipSync(read(entry)).length
-const js = initial + gzipSync(read(scene)).length
+const js = initial + gzipSync(read(scene)).length + gzipSync(read(contact)).length
 assert(js <= 80 * 1024, 'JS budget exceeded')
 let css = 0
 for (const path of files) {
@@ -57,7 +61,7 @@ for (const path of files) {
   if (!fixed.delete(path)) {
     assert.match(
       path,
-      /^_astro\/(?:[\w.-]+\.[\w-]+\.css|Fixel(?:Text-Regular|Display-Medium)\.[\w-]+\.woff2|cursor-(?:blue|black)\.[\w-]+\.svg|(?:relief(?:-mobile)?|flash)\.[\w-]+\.webp)$/,
+      /^_astro\/(?:[\w.-]+\.[\w-]+\.css|Fixel(?:Text-Regular|Display-Medium)\.[\w-]+\.woff2|cursor-(?:blue|black|white)\.[\w-]+\.svg|(?:relief(?:-mobile)?|flash)\.[\w-]+\.webp)$/,
     )
   }
   if (!/\.(css|html|svg|js)$/.test(path)) continue
@@ -84,13 +88,22 @@ for (const path of files) {
   }
   if (path.endsWith('.html')) {
     assert.equal(data.includes('class="flash"'), ['index.html', 'en/index.html'].includes(path))
-    assert(!data.includes(scene), 'Scene must load on demand')
+    assert(!data.includes(scene) && !data.includes(contact), 'Scene and form must load on demand')
     assert.match(data, /<meta name="robots" content="noindex, nofollow"/)
     assert.equal(data.match(/<h1\b/g)?.length, 1, path)
     if (pages.has(path)) {
       const { locale, study } = pages.get(path)
       assert(data.includes('<html lang="' + locale + '">'))
       if (!study) {
+        const sheet = data.match(/data-styles="\/(.*?)"/)?.[1]
+        assert(sheet && files.includes(sheet) && sheet.endsWith('.css'), 'Missing case styles')
+        assert(!data.includes('href="/' + sheet + '"'), 'Case stylesheet must load on demand')
+        for (const project of studies) {
+          assert(
+            read(index(casePath(locale, project.slug))).includes('href="/' + sheet + '"'),
+            'Direct cases must include the same stylesheet',
+          )
+        }
         const ids = [...data.matchAll(/<a\b[^>]*?\bid="([^"]+)"[^>]*?\bdata-piece=/g)].map(
           ([, id]) => id,
         )
@@ -118,6 +131,10 @@ for (const path of files) {
             ...studies.map((p) => casePath(locale, p.slug)),
             profile.role,
             'id="contact"',
+            'id="compose"',
+            'id="reach"',
+            'id="note"',
+            ...portfolio.topics.map((t) => 'data-topic="' + t.id + '"'),
             'href="#contact"',
             'href="mailto:' + profile.email + '"',
           ]) {

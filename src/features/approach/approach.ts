@@ -2,7 +2,7 @@ import { ribbon } from '../../browser/ribbon'
 import type { Motion } from '../../browser/motion'
 import { distance, questionIndex, type Reading } from './steps'
 
-function prepareLogos(root: HTMLElement) {
+function prepareLogos(root: HTMLElement, signal: AbortSignal) {
   const logos = Array.from(root.querySelectorAll<HTMLAnchorElement>('a[data-logo]'), (link) => {
     const image = new Image()
     image.alt = ''
@@ -19,6 +19,7 @@ function prepareLogos(root: HTMLElement) {
     { rootMargin: '240px 0px' },
   )
   observer.observe(root)
+  signal.addEventListener('abort', () => observer.disconnect())
 }
 
 export function approach(root: HTMLElement, reduced: Motion) {
@@ -167,7 +168,7 @@ export function approach(root: HTMLElement, reduced: Motion) {
     for (const animation of root.getAnimations({ subtree: true })) animation.cancel()
   })
   arrange()
-  prepareLogos(root)
+  prepareLogos(root, reduced.signal)
   ribbon(root.querySelector<HTMLElement>('.technologies')!, reduced)
   return {
     stage,

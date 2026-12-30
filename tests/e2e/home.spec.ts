@@ -202,3 +202,22 @@ test('repeated resize and motion changes cannot revive stale contours', async ({
   await expect(page.locator('.relief')).toHaveAttribute('data-live', '')
   await expect(page.locator('.relief')).not.toHaveAttribute('data-preparing', '')
 })
+
+test('hero light starts at the pointer and respects the system motion setting', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('/')
+  const action = page.locator('.letter a')
+  await action.hover({ position: { x: 12, y: 20 } })
+  const wave = action.locator('[aria-hidden]')
+  const origin = await wave.evaluate((el) => {
+    const effect = el.getAnimations()[0]?.effect as KeyframeEffect
+    return effect?.getKeyframes()[0]?.transform
+  })
+  expect(origin).toMatch(/^translate\(1[12](\.\d+)?px,/)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.mouse.move(0, 0)
+  await action.hover()
+  expect(await wave.evaluate((el) => el.getAnimations().length)).toBe(0)
+})

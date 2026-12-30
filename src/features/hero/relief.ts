@@ -3,6 +3,7 @@ import { strength } from './contours'
 import { terrain, type Bend } from './terrain'
 
 export function relief(top: HTMLElement, reduced: Motion) {
+  const { signal } = reduced
   const zone = top.querySelector<HTMLElement>('.relief')!
   const canvas = zone.querySelector('canvas')!
   const connection = (
@@ -146,7 +147,7 @@ export function relief(top: HTMLElement, reduced: Motion) {
     active = Math.min(active, performance.now() - 260)
   })
   for (const event of ['pointerdown', 'keydown', 'scroll', 'pagehide'])
-    window.addEventListener(event, finish, { passive: true })
+    window.addEventListener(event, finish, { passive: true, signal })
   canvas.addEventListener('contextlost', () => {
     lost = true
     poster()
@@ -155,18 +156,18 @@ export function relief(top: HTMLElement, reduced: Motion) {
     lost = false
     sync()
   })
-  document.addEventListener('visibilitychange', sync)
+  document.addEventListener('visibilitychange', sync, { signal })
   document.addEventListener(
     'toggle',
     () => {
       modal = !!document.querySelector('dialog[open]')
       sync()
     },
-    true,
+    { capture: true, signal },
   )
-  window.addEventListener('pageshow', sync)
+  window.addEventListener('pageshow', sync, { signal })
   reduced.addEventListener('change', sync)
-  connection?.addEventListener?.('change', sync)
+  connection?.addEventListener?.('change', sync, { signal })
   let size = ''
   const resize = () => {
     const key = [zone.clientWidth, zone.clientHeight, devicePixelRatio].join('/')
@@ -175,11 +176,18 @@ export function relief(top: HTMLElement, reduced: Motion) {
     changed = true
     sync()
   }
-  new ResizeObserver(resize).observe(zone)
-  new IntersectionObserver((entries) => {
+  const sizeObserver = new ResizeObserver(resize)
+  sizeObserver.observe(zone)
+  const observer = new IntersectionObserver((entries) => {
     visible = entries.at(-1)!.isIntersecting
     sync()
-  }).observe(top)
-  window.addEventListener('resize', resize)
+  })
+  observer.observe(top)
+  signal.addEventListener('abort', () => {
+    observer.disconnect()
+    sizeObserver.disconnect()
+    poster()
+  })
+  window.addEventListener('resize', resize, { signal })
   resize()
 }

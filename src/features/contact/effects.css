@@ -1,0 +1,210 @@
+#contact::before,
+#contact::after,
+.pair::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0;
+}
+#contact::before {
+  background: linear-gradient(215deg, var(--accent) 1%, #111936 48%, #080b0d 84%);
+}
+#contact::after {
+  background: linear-gradient(215deg, #363f84 1%, #161c32 52%, #090b0d 85%);
+}
+.pair::before {
+  background: linear-gradient(215deg, #553475 1%, #191826 45%, #090b0d 85%);
+}
+#contact[data-tone='vacancy-blue'] {
+  --signal: #8ba3ff;
+  --receipt: #101b3d;
+}
+#contact[data-tone='project-blue'] {
+  --signal: #aabafe;
+  --receipt: #141c41;
+}
+#contact[data-tone='lilac'] {
+  --signal: #cf9bef;
+  --receipt: #261d35;
+}
+#contact[data-tone='vacancy-blue']::before {
+  opacity: 0.95;
+}
+#contact[data-tone='project-blue']::after {
+  opacity: 0.85;
+}
+#contact[data-tone='lilac']::before {
+  opacity: 0.44;
+}
+#contact[data-tone='lilac'] .pair::before {
+  opacity: 0.98;
+}
+#review i {
+  position: absolute;
+  top: 0;
+  left: 0;
+  opacity: 0;
+  pointer-events: none;
+  width: 220%;
+  aspect-ratio: 1;
+  background: radial-gradient(closest-side, #b5d3ff, transparent);
+}
+#compose[inert] {
+  visibility: hidden;
+}
+.receipt {
+  display: flex;
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 6%;
+  color: white;
+  text-align: center;
+  background: radial-gradient(ellipse at 64% 0%, var(--receipt, #10294a), #080d12 85%);
+}
+.receipt canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: var(--signal);
+  pointer-events: none;
+  z-index: -1;
+}
+#inquiry .receipt h3 {
+  font-size: clamp(1.6875rem, 3.15vw, 3.375rem);
+  line-height: 1.06;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+.receipt p {
+  font-size: clamp(0.75rem, 0.94vw, 0.9375rem);
+  line-height: 1.45;
+  margin-top: 1.15em;
+  text-transform: uppercase;
+  letter-spacing: 0.106em;
+  color: #d5dfe4;
+}
+.receipt a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: clamp(16px, 3.1vh, 32px);
+  color: #f4f8fc;
+  font-size: clamp(0.9375rem, 1.1vw, 1.125rem);
+  letter-spacing: -0.01em;
+}
+.receipt a::after,
+.receipt a::before {
+  content: '';
+  position: absolute;
+  inset: auto 0 8px;
+  height: 1px;
+  background: var(--signal);
+  opacity: 0.52;
+}
+.receipt a::after {
+  transform: scaleX(0);
+  transform-origin: left;
+  opacity: 1;
+}
+#inquiry .receipt a:is(:hover, :focus-visible) {
+  color: var(--signal);
+  outline-color: var(--signal);
+}
+.receipt a:is(:hover, :focus-visible)::after {
+  transform: scaleX(1);
+}
+[data-translation-error]:not(:empty) {
+  position: fixed;
+  bottom: calc(6rem + env(safe-area-inset-bottom));
+  left: 50%;
+  width: min(90%, 28rem);
+  transform: translateX(-50%);
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 10px;
+  padding: 1em;
+  text-align: center;
+}
+@media (hover: hover) {
+  .contacts > a svg {
+    opacity: 0;
+  }
+  .contacts > a:is(:hover, :focus-visible) svg {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (any-pointer: fine) and (forced-colors: none) {
+  #contact #review:not([aria-busy]) {
+    cursor:
+      url('../../assets/cursor-white.svg?no-inline') 2 2,
+      pointer;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #contact::before,
+  #contact::after,
+  .pair::before {
+    transition: opacity 0.63s ease;
+  }
+  .contacts > * {
+    transition:
+      opacity 0.48s ease,
+      transform 0.55s var(--ease),
+      color 0.2s;
+    transition-delay: var(--lag, 0ms), var(--lag, 0ms), 0ms;
+  }
+  .contacts > [data-wait] {
+    opacity: 0;
+    transform: translate3d(-23.68px, 32px, 0);
+  }
+  .contacts > :focus-within {
+    transition: none;
+    opacity: 1;
+    transform: none;
+  }
+  .topics button {
+    transition:
+      color 0.16s,
+      border-color 0.16s,
+      background-color 0.16s;
+  }
+  #reach-hint {
+    transform: translateY(-4px);
+    transition:
+      opacity 0.23s,
+      transform 0.28s;
+  }
+  #reach:focus + .feedback #reach-hint {
+    transform: none;
+  }
+  #review {
+    transition:
+      transform 0.22s,
+      background-color 0.33s;
+  }
+  #review:active {
+    transform: scale(0.97);
+  }
+  .receipt a::after {
+    transition: transform 0.38s var(--ease);
+  }
+  .contacts > a svg {
+    transition:
+      opacity 0.25s,
+      transform 0.36s var(--ease);
+  }
+  @media (hover: hover) {
+    .contacts > a:not(:hover, :focus-visible) svg {
+      transform: translateX(-6px) scale(0.8);
+    }
+  }
+}

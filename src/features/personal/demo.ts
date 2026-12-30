@@ -108,6 +108,7 @@ export function demo(card: HTMLElement, reduced: Motion) {
     4300,
     () => select((index + 1) % scenes.length, true, true),
     pause,
+    reduced.signal,
   )
   link.addEventListener('pointerdown', () => manual(true))
   function leave() {

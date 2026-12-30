@@ -8,7 +8,12 @@ interface Props {
 }
 const { name, action } = Astro.props
 const lines = listing.split('\n')
-const sample = [...lines.slice(-26), ...lines.slice(0, 2), lines[2]!.slice(0, 13) + '▏'].join('\n')
+const sample = [
+  ...lines.slice(-26),
+  ...lines,
+  ...lines.slice(0, 2),
+  lines[2]!.slice(0, 13) + '▏',
+].join('\n')
 ---
 
 <section class="flash" aria-label={name}>

@@ -43,7 +43,7 @@ const { role, intro, cta } = Astro.props
     <p class="mx-auto text-balance">{intro}</p>
     <a
       href="#contact"
-      class="relative overflow-hidden inline-flex items-center justify-center rounded-xl bg-accent font-display font-medium text-white hover:bg-action-hover focus-visible:bg-action-hover"
+      class="relative isolate overflow-hidden inline-flex items-center justify-center rounded-xl bg-accent font-display font-medium text-white hover:bg-action-hover focus-visible:bg-action-hover"
     >
       <span aria-hidden="true"></span>
       {cta}
@@ -212,7 +212,38 @@ const { role, intro, cta } = Astro.props
     width: 220%;
     aspect-ratio: 1;
     border-radius: 50%;
-    background: radial-gradient(closest-side, #b5d3ff, transparent);
+    z-index: -1;
+    background: radial-gradient(
+      circle,
+      #ecf4ff,
+      #cfe5ff94 24%,
+      #387ec654 38%,
+      #d9eaffcb 49%,
+      transparent 64%
+    );
+  }
+  a:focus-visible {
+    box-shadow: 0 3px 19px #7896ff26;
+  }
+  @media (hover: hover) {
+    a:hover {
+      box-shadow: 0 3px 19px #7896ff26;
+    }
+  }
+  a:active {
+    background-color: #17367e;
+    box-shadow: inset 0 2px 5px #14365c47;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    a {
+      transition:
+        background-color 0.22s,
+        transform 0.24s var(--ease),
+        box-shadow 0.22s;
+    }
+    a:active {
+      transform: scale(0.97);
+    }
   }
   @media (any-pointer: fine) and (forced-colors: none) {
     #top {

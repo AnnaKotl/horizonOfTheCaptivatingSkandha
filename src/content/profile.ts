@@ -43,6 +43,14 @@ interface Copy {
   close: string
   previous: string
   next: string
+  compose: string
+  topicLabel: string
+  noReply: string
+  badReply: string
+  emptyNote: string
+  followUp: string
+  seeCases: string
+  translationFailed: string
   question: string
   hint: string
   replyTo: string
@@ -83,6 +91,14 @@ export const copy = {
     close: 'Закрити',
     previous: 'Попередній кадр',
     next: 'Наступний кадр',
+    compose: 'Ваше повідомлення',
+    topicLabel: 'Тема (необов’язково)',
+    noReply: 'Залиште контакт для відповіді.',
+    badReply: 'Перевірте email, @нік або номер.',
+    emptyNote: 'Напишіть кілька слів про задачу.',
+    followUp: 'Невдовзі зв’яжуся з вами',
+    seeCases: 'Переглянути кейси',
+    translationFailed: 'Не вдалося завантажити сторінку. Спробуйте ще раз.',
     question: 'Що хочете обговорити?',
     hint: 'Запитання, ідея або посилання',
     replyTo: 'Куди відповісти?',
@@ -91,7 +107,7 @@ export const copy = {
     sending: 'Надсилаю…',
     sent: 'Успішно надіслано',
     failed: 'Не вдалося надіслати. Напишіть мені напряму.',
-    unknown: 'Надсилання не підтверджено.',
+    unknown: 'Не вдалося підтвердити надсилання. Напишіть мені напряму.',
     copyEmail: 'Скопіювати email',
     copied: 'Адресу скопійовано',
     backToTop: 'Нагору',
@@ -134,6 +150,14 @@ export const copy = {
     close: 'Close',
     previous: 'Previous image',
     next: 'Next image',
+    compose: 'Your message',
+    topicLabel: 'Topic (optional)',
+    noReply: 'Please leave a contact.',
+    badReply: 'Check your email, @handle or number.',
+    emptyNote: 'Tell me a little about the task.',
+    followUp: 'I’ll be in touch soon',
+    seeCases: 'View case studies',
+    translationFailed: 'Couldn’t load the page. Please try again.',
     question: 'What would you like to discuss?',
     hint: 'A question, an idea or a link',
     replyTo: 'Where can I reach you?',
@@ -142,7 +166,7 @@ export const copy = {
     sending: 'Sending…',
     sent: 'Message sent',
     failed: 'Sending failed. Please contact me directly.',
-    unknown: 'Delivery is unconfirmed.',
+    unknown: 'Couldn’t confirm delivery. Please contact me directly.',
     copyEmail: 'Copy email',
     copied: 'Email copied',
     backToTop: 'Back to top',

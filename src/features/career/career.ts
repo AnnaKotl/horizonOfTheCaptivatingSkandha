@@ -92,13 +92,18 @@ export function career(root: HTMLElement, reduced: Motion, saved?: CareerPositio
     rendered = ''
     draw()
   })
-  new IntersectionObserver(
+  const observer = new IntersectionObserver(
     ([entry]) => {
       near = !!entry?.isIntersecting
       draw()
     },
     { rootMargin: '420px 0px' },
-  ).observe(root)
+  )
+  observer.observe(root)
+  reduced.signal.addEventListener('abort', () => {
+    observer.disconnect()
+    resetPreview()
+  })
   function measure() {
     const small = ascent.clientWidth <= 850
     if (small !== compact) {

@@ -97,13 +97,19 @@ export function flight(hero: HTMLElement, motion: Motion) {
   }
   const resize = new ResizeObserver(reset)
   for (const el of [hero, title, subtitle, dock]) resize.observe(el)
-  new IntersectionObserver(
+  const observer = new IntersectionObserver(
     ([e]) => {
       visible = !!e && e.intersectionRatio >= 0.87
       reset()
     },
     { threshold: [0, 0.87] },
-  ).observe(hero)
+  )
+  observer.observe(hero)
+  motion.signal.addEventListener('abort', () => {
+    resize.disconnect()
+    observer.disconnect()
+    reset()
+  })
   motion.addEventListener('change', reset)
   motion.addEventListener('pause', reset)
 }

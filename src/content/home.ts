@@ -7,7 +7,7 @@ import { period } from './period'
 import { copy, profile } from './profile'
 
 export function homeContent(locale: Locale) {
-  const { cases, approach, career, personal, skills } = parsePortfolio(readPortfolio())
+  const { cases, approach, career, personal, skills, topics } = parsePortfolio(readPortfolio())
   const text = copy[locale]
   const cv = '/' + profile.cv[locale]
   const projects = cases
@@ -81,6 +81,18 @@ export function homeContent(locale: Locale) {
     groups,
     independent,
     interests: skills.interests.map(({ name, icon }) => ({ name: name[locale], icon })),
-    channels: profile.channels.filter((item) => item.placement === 'direct'),
+    topics: topics.map(({ id, color, label, question, hint }) => ({
+      id,
+      color,
+      label: label[locale],
+      question: question[locale],
+      hint: hint[locale],
+    })),
+    channels: profile.channels
+      .filter((item) => item.placement === 'direct')
+      .map(({ name, href }) => {
+        const handle = new URL(href).pathname.replace(/^\/|\/$/g, '')
+        return { name, href, handle: name === 'Telegram' ? '@' + handle : handle }
+      }),
   }
 }

@@ -78,7 +78,7 @@
   position: relative;
   mask-image: linear-gradient(transparent, #000 13%, #000 92%, transparent);
   font:
-    400 clamp(8px, 1.14cqw, 16px)/1.7 ui-monospace,
+    400 max(0.56cqw, clamp(8.5px, 0.77cqw, 10.8px))/1.26 ui-monospace,
     Menlo,
     Consolas,
     monospace;
@@ -92,11 +92,11 @@
   position: absolute;
   left: 8%;
   right: 4%;
-  top: 0;
+  bottom: calc(14% - 1lh);
   will-change: transform;
 }
 .flash .line {
-  min-height: 1.7em;
+  height: 1lh;
   color: #8793ab;
   white-space: pre;
 }
@@ -130,9 +130,11 @@
   .flash .source {
     height: clamp(128px, 22cqw, 168px);
     font-size: clamp(12px, 2cqw, 14px);
+    line-height: 1.7;
     mask-image: linear-gradient(transparent, #000 15%, #000 90%, transparent);
   }
   .flash .text {
+    bottom: calc(24% - 1lh);
     left: 5%;
   }
 }
@@ -147,7 +149,7 @@
   bottom: 14%;
   white-space: pre;
   color: #a0acd0;
-  line-height: 1.7;
+  line-height: inherit;
 }
 @container (max-width:860px) {
   .flash .sample {

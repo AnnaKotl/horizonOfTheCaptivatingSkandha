@@ -118,15 +118,7 @@ export function gallery(root: HTMLElement, reduced: Motion, state: Selection, sa
   announce()
   reduced.addEventListener('change', announce, { signal })
   if (state.manual) manual(true)
-  const links = media.querySelector<HTMLDetailsElement>('.more-cases')
-  links?.addEventListener(
-    'toggle',
-    () => {
-      if (links.open)
-        links.scrollIntoView({ block: 'nearest', behavior: reduced.matches ? 'instant' : 'smooth' })
-    },
-    { signal },
-  )
+  root.querySelector('.more-cases')?.addEventListener('toggle', interact, { signal })
   media.addEventListener('focusin', interact, { signal })
   media.addEventListener('click', interact, { signal })
   media.addEventListener('pointerdown', interact, { signal })
