@@ -1,3 +1,5 @@
+import { studies } from './studies'
+import { home, type Locale } from '../domain/routes'
 import { sections } from '../domain/sections'
 import { localePosition, rememberLocale } from './locale'
 
@@ -5,7 +7,9 @@ export function navigation(header: HTMLElement, reduced: MediaQueryList) {
   const rail = header.querySelector<HTMLElement>('.rail')!
   const language = header.querySelector<HTMLAnchorElement>('[hreflang]')!
   const links = header.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')
-  const targets = ['top', ...sections].map((id) => document.getElementById(id)!)
+  const targets = ['top', ...sections]
+    .map((id) => document.getElementById(id))
+    .filter((node): node is HTMLElement => !!node)
   const destination = (hash: string) => targets.find((node) => '#' + node.id === hash)
   const initial = performance.getEntriesByType('navigation')[0] as
     PerformanceNavigationTiming | undefined
@@ -20,14 +24,14 @@ export function navigation(header: HTMLElement, reduced: MediaQueryList) {
     frame = 0
     const y = window.scrollY,
       h = window.innerHeight
-    const atEnd = y + h >= document.documentElement.scrollHeight - 1
+    const limit = Math.max(1, document.documentElement.scrollHeight - h)
+    const atEnd = y >= limit - 1
     const next = atEnd
       ? targets.at(-1)!
       : (targets[positions.findLastIndex((top) => top <= y + h * 0.38)] ?? targets[0]!)
     const start = Math.max(81, Math.min(h * 0.132, positions[1]! * 0.36 - 158))
     const travel = Math.max(0, h - 192 - start)
-    const railY =
-      start + (reduced.matches ? 0 : travel * Math.min(1, Math.max(0, y) / positions[1]!))
+    const railY = start + (reduced.matches ? 0 : travel * Math.min(1, Math.max(0, y) / limit))
     header.toggleAttribute('data-compact', y > 24)
     if (rail.style.getPropertyValue('--rail-y') !== railY + 'px')
       rail.style.setProperty('--rail-y', railY + 'px')
@@ -56,6 +60,8 @@ export function navigation(header: HTMLElement, reduced: MediaQueryList) {
     pinned = undefined
     offset = 0
   }
+  const cases = studies(header, reduced, stop)
+  document.addEventListener('keydown', cases.key)
   document.addEventListener('click', (event) => {
     const link = event.target instanceof Element ? event.target.closest('a') : null
     if (
@@ -70,6 +76,7 @@ export function navigation(header: HTMLElement, reduced: MediaQueryList) {
       link.hasAttribute('download')
     )
       return
+    if (cases.click(link, event)) return
     if (link === language) {
       const index =
         scrollY + innerHeight >= document.documentElement.scrollHeight - 1
@@ -90,7 +97,8 @@ export function navigation(header: HTMLElement, reduced: MediaQueryList) {
     const intent = version
     const move = () => {
       if (intent !== version) return
-      if (location.hash !== link.hash) history.pushState(null, '', link.hash)
+      if (location.hash !== link.hash)
+        history.pushState(null, '', home(document.documentElement.lang as Locale) + link.hash)
       pinned = node
       node.focus({ preventScroll: true })
       measure()
@@ -111,6 +119,7 @@ export function navigation(header: HTMLElement, reduced: MediaQueryList) {
   }
   window.addEventListener('popstate', () => {
     stop()
+    if (cases.pop()) return
     destination(location.hash)?.focus({ preventScroll: true })
     schedule()
   })
@@ -124,6 +133,7 @@ export function navigation(header: HTMLElement, reduced: MediaQueryList) {
     )
       language.toggleAttribute('data-quiet', true)
   })
+  if (!document.getElementById('top')) return
   reduced.addEventListener('change', () => {
     stop()
     schedule()

@@ -1,0 +1,307 @@
+@import './devices.css';
+
+.study {
+  width: min(87.5%, 1500px);
+  margin-inline: auto;
+  padding-block: 16px clamp(18px, 3svh, 56px);
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(26px, 8svh - 37px, 54px);
+}
+.case-back {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  color: #c0c6cc;
+  font-size: clamp(16px, 1.22vw, 21px);
+  line-height: 1.3;
+}
+.study-grid {
+  display: grid;
+  grid-template-areas: 'media head' 'media story';
+  --copy: 1.1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, var(--copy));
+  gap: clamp(14px, 2.2svh, 32px) 4vw;
+  margin-block: auto;
+  align-items: center;
+}
+.study.from-right .study-grid {
+  grid-template-areas: 'head media' 'story media';
+  grid-template-columns: minmax(0, var(--copy)) minmax(0, 1fr);
+}
+.study-head {
+  grid-area: head;
+  align-self: end;
+}
+#case-name,
+.story-copy h2,
+.story-copy h3,
+.outcome,
+.outlets a,
+.project-list h3 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  color: var(--paper);
+}
+#case-name {
+  font-size: clamp(40px, min(5vw, 7.6svh), 86px);
+  line-height: 1.04;
+  letter-spacing: -0.06em;
+}
+.study-head p {
+  margin-top: 0.42em;
+  font-size: clamp(15px, min(1.35vw, 2.35svh), 22px);
+  line-height: 1.35;
+  color: var(--ice);
+}
+.study-head span {
+  white-space: nowrap;
+  color: #b7c2c7;
+}
+.story-copy {
+  grid-area: story;
+  align-self: start;
+  color: #c6cbd0;
+  font-size: clamp(16px, min(1.22vw, 2.05svh), 22px);
+  line-height: 1.42;
+  letter-spacing: -0.014em;
+}
+.story-copy :is(h2, h3) {
+  font-size: 1.4em;
+  line-height: 1.14;
+  letter-spacing: -0.036em;
+  text-wrap: balance;
+}
+.story-copy p {
+  margin-top: 0.63em;
+}
+.story-copy .outcome {
+  line-height: 1.4;
+}
+.story-copy .tools-used {
+  font-size: 0.9em;
+  line-height: 1.36;
+  color: #a4acb7;
+  margin-top: 1.05em;
+}
+.outlets {
+  margin-top: 0.8em;
+  border-top: 1px solid #a6abb339;
+  padding-top: 0.35em;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.28em;
+}
+.outlets a {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 44px;
+  font-size: 1.05em;
+  line-height: 1.35;
+}
+.outlets img {
+  width: 1.92em;
+  height: 1.35em;
+  object-fit: contain;
+}
+.outlets svg {
+  opacity: 0.65;
+}
+.study-media {
+  grid-area: media;
+  position: sticky;
+  top: 98px;
+  min-width: 0;
+  --edge: 0px;
+}
+.screen-area {
+  height: clamp(315px, 60svh, 780px);
+  padding-inline: calc(44px - var(--edge));
+  container-type: size;
+  display: grid;
+  place-items: center;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+}
+.frame-controls:not([hidden]) {
+  position: absolute;
+  inset: 0 calc(-1 * var(--edge));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+}
+.frame-controls button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: #d8dfe3;
+  pointer-events: auto;
+  cursor: pointer;
+}
+.study :is(button, a):is(:hover, :focus-visible) {
+  color: var(--ice);
+}
+.study-media [role='status'] {
+  position: absolute;
+  top: 100%;
+  text-align: center;
+  width: 100%;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.frame-links summary {
+  cursor: pointer;
+  padding-block: 1rem;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .study :is(button, a, svg, .outlets img) {
+    transition:
+      color 0.25s,
+      transform 0.3s var(--ease),
+      opacity 0.25s;
+  }
+  .outlets svg {
+    opacity: 0.22;
+    transform: translate(-3px, 2px);
+  }
+  .outlets a:is(:hover, :focus-visible) svg {
+    opacity: 1;
+    transform: none;
+  }
+  .outlets a:hover img {
+    transform: scale(1.09);
+  }
+  .case-back:hover svg {
+    transform: translateX(-5px);
+  }
+  .frame-controls button:first-child:hover svg {
+    transform: translateX(-3px);
+  }
+  .frame-controls button:last-child:hover svg {
+    transform: translateX(3px);
+  }
+}
+@media (width<1100px) or (height<511px) {
+  .study {
+    padding-top: clamp(72px, 8.9svh, 100px);
+    gap: clamp(8px, 1.3svh, 25px);
+  }
+}
+@media (width<=1080px) {
+  .study {
+    width: calc(100% - 140px);
+  }
+  .outlets a {
+    font-size: 16px;
+  }
+}
+@media (width<=940px) {
+  .study {
+    width: calc(100% - 104px);
+    padding-left: 14px;
+  }
+  .study-media {
+    --edge: 9px;
+  }
+  .screen-area {
+    height: clamp(300px, min(51svh, 98vw - 279px), 515px);
+  }
+}
+@media (731px<=width) and (511px<=height<=790px) {
+  .study {
+    padding-bottom: 16px;
+  }
+  .study-grid {
+    --copy: 1.15fr;
+    gap: 14px 3.6vw;
+  }
+  .story-copy {
+    line-height: 1.39;
+  }
+  .story-copy p {
+    margin-top: 0.55em;
+  }
+  .outlets {
+    margin-top: 0.62em;
+    padding-top: 0.27em;
+  }
+  #case-name {
+    font-size: clamp(38px, min(4.8vw, 7svh), 56px);
+  }
+  @media (width<1100px) {
+    .study {
+      gap: 8px;
+    }
+  }
+  @media (900px<=width<1100px) {
+    .story-copy {
+      font-size: 15.5px;
+    }
+  }
+}
+@media (width<=730px), (width<=960px) and (height<=510px) and (pointer: coarse) {
+  .study {
+    width: min(89%, 520px);
+    gap: 17px;
+    padding: 20px 0 calc(90px + env(safe-area-inset-bottom));
+  }
+  .study .study-grid,
+  .study.from-right .study-grid {
+    grid-template: min-content auto auto/minmax(0, 1fr);
+    grid-template-areas: 'head' 'media' 'story';
+    gap: 26px;
+    margin-block: 0;
+  }
+  #case-name {
+    font-size: clamp(37px, 10.4vw, 56px);
+  }
+  .study-head p {
+    margin-top: 0.56em;
+  }
+  .study-media {
+    position: relative;
+    top: auto;
+    --edge: clamp(10px, 4vw, 18px);
+  }
+  .screen-area {
+    height: clamp(238px, 44svh, 443px);
+  }
+  .story-copy {
+    font-size: 16px;
+    line-height: 1.48;
+  }
+  .story-copy :is(h2, h3) {
+    font-size: 1.5em;
+  }
+  .story-copy p {
+    margin-top: 0.73em;
+  }
+  .story-copy .tools-used {
+    margin-top: 1.38em;
+    line-height: 1.46;
+  }
+  .outlets {
+    margin-top: 1.1em;
+    padding-top: 0.54em;
+  }
+  @media (width>=670px) {
+    .study {
+      padding-top: 80px;
+    }
+  }
+}
+@media (width<670px) {
+  body:has(main > .study) .dock {
+    display: none;
+  }
+}
+body:has(main > .study) .rail {
+  --rail-y: max(81px, 20svh);
+}

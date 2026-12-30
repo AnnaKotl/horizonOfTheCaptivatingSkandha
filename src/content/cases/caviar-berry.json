@@ -1,5 +1,6 @@
 {
   "id": "caviar-berry",
+  "ready": true,
   "slug": "caviar-berry",
   "approved": true,
   "checkedOn": "2026-12-30",
@@ -91,6 +92,7 @@
       "mobile": true,
       "first": "hero",
       "sequence": ["hero"],
+      "scroll": { "next": "shop-tab", "threshold": 0.48 },
       "order": 11
     },
     {
@@ -98,6 +100,7 @@
       "mobile": false,
       "first": "product",
       "sequence": ["product", "gift"],
+      "step": 0.58,
       "order": 12
     },
     {
@@ -105,6 +108,7 @@
       "mobile": false,
       "first": "opening",
       "sequence": ["opening", "catalog"],
+      "step": 0.41,
       "order": 13
     }
   ],

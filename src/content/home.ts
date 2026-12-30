@@ -1,21 +1,16 @@
 import { fillValues } from '../domain/portfolio'
 import type { Locale } from '../domain/routes'
 import { parsePortfolio, readPortfolio } from './catalogue'
+import { studyContent } from './studies'
 import { copy, profile } from './profile'
 
 export function homeContent(locale: Locale) {
   const { cases, approach, career, personal } = parsePortfolio(readPortfolio())
   const text = copy[locale]
   const cv = '/' + profile.cv[locale]
-  const navigation = {
-    work: text.work,
-    about: text.approach,
-    contact: text.contact,
-    career: text.experience,
-    personal: text.personalNav,
-  }
   const projects = cases
     .map((project) => ({
+      study: project.ready ? studyContent(project, locale) : undefined,
       name: project.name,
       headline: project.headline[locale],
       credit: project.credit,
@@ -29,6 +24,8 @@ export function homeContent(locale: Locale) {
       ? { case: project.name, ...metric?.values }
       : {}
     return {
+      id: answer.id,
+      study: projects.find((p) => p.study?.id === answer.caseId)?.study,
       question: answer.question[locale],
       body: answer.body.map((p) => fillValues(p[locale], locale, facts)),
     }
@@ -47,7 +44,6 @@ export function homeContent(locale: Locale) {
   return {
     text,
     cv,
-    navigation,
     projects,
     answers,
     stages,

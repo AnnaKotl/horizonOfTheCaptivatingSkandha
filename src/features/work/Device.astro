@@ -1,0 +1,74 @@
+---
+import type { Frame } from './model'
+interface Props {
+  frame: Frame
+}
+const { frame } = Astro.props
+---
+
+<div class:list={['screen-frame', frame.device]} data-shot={frame.id} data-focus={frame.focusY}>
+  <div class="casing">
+    <img
+      src={frame.src}
+      alt={frame.alt}
+      width={frame.width}
+      height={frame.height}
+      decoding="async"
+      draggable="false"
+    />
+  </div>
+  {frame.device === 'laptop' && (
+    <svg viewBox="0 0 600 21" aria-hidden="true">
+      <defs>
+        <linearGradient id={frame.id + '-al'} x2="1" y2="0">
+          <stop stop-color="#55585e" />
+          <stop offset=".009" stop-color="#e1e2e5" />
+          <stop offset=".025" stop-color="#919496" />
+          <stop offset=".07" stop-color="#b7b9bc" />
+          <stop offset=".42" stop-color="#d0d0d1" />
+          <stop offset=".88" stop-color="#a4a6a9" />
+          <stop offset=".98" stop-color="#b7b9bb" />
+          <stop offset=".991" stop-color="#e1e2e5" />
+          <stop offset="1" stop-color="#51545a" />
+        </linearGradient>
+        <linearGradient id={frame.id + '-foot'} x2="0" y2="1">
+          <stop stop-color="#929499" />
+          <stop offset="1" stop-color="#37383c" />
+        </linearGradient>
+      </defs>
+      <path fill="#1b1d21" d="M41 15h47v5H41zM512 15h47v5h-47z" />
+      <path fill={'url(#' + frame.id + '-foot)'} d="M0 8H600Q599 17 583 17H17Q1 17 0 8" />
+      <rect width="600" height="11" rx="1.5" fill={'url(#' + frame.id + '-al)'} />
+      <path d="M252 0h96q-1 6-9 6h-78q-8 0-9-6" fill="#0004" />
+      <path stroke="#fff8" d="M2 1H598" />
+    </svg>
+  )}
+  {frame.device === 'monitor' && (
+    <svg viewBox="0 0 600 74" aria-hidden="true">
+      <defs>
+        <linearGradient id={frame.id + '-stand'} x2="0" y2="1">
+          <stop stop-color="#52545b" />
+          <stop offset=".5" stop-color="#a2a4a7" />
+          <stop offset=".87" stop-color="#dadbde" />
+          <stop offset=".96" stop-color="#a8a9ab" />
+          <stop offset="1" stop-color="#83878a" />
+        </linearGradient>
+        <linearGradient id={frame.id + '-chin'} x2="1" y2=".22">
+          <stop stop-color="#c0c3c6" />
+          <stop offset="1" stop-color="#aaaeb1" />
+        </linearGradient>
+      </defs>
+      <path
+        fill={'url(#' + frame.id + '-stand)'}
+        d="M265 11H335L339 61Q340 65 353 67L364 69V72H236V69L247 67Q260 65 261 61Z"
+      />
+      <path stroke="#dedfe1" stroke-width="2" d="M236 69h128" />
+      <path fill={'url(#' + frame.id + '-chin)'} d="M0 0H600V10Q600 18 592 18H8Q0 18 0 10Z" />
+    </svg>
+  )}
+  {frame.note && (
+    <span class="demo-note" aria-hidden="true">
+      {frame.note}
+    </span>
+  )}
+</div>

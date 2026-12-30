@@ -1,0 +1,43 @@
+---
+import { copy, profile } from '../content/profile'
+import { alternate, casePath, home, type Locale } from '../domain/routes'
+import Page from './Page.astro'
+import Header from '../ui/Header.astro'
+import '../features/work/study.css'
+interface Props {
+  locale: Locale
+  title: string
+  slug?: string
+}
+const { locale, title, slug } = Astro.props
+const text = copy[locale],
+  other = alternate(locale)
+const labels = {
+  work: text.work,
+  about: text.approach,
+  contact: text.contact,
+  career: text.experience,
+  personal: text.personalNav,
+}
+---
+
+<Page locale={locale} title={title} skip={text.skip}>
+  <Header
+    slot="header"
+    name={text.name}
+    labels={labels}
+    projectsAction={text.projectsAction}
+    contactAction={text.contactAction}
+    cv={'/' + profile.cv[locale]}
+    download={text.download}
+    locale={locale}
+    switchLabel={text.switchLanguage}
+    other={other}
+    base={slug ? home(locale) : ''}
+    href={slug ? casePath(other, slug) : home(other)}
+  />
+  <slot />
+  <script>
+    import '../browser/home'
+  </script>
+</Page>

@@ -1,7 +1,12 @@
 ---
 interface Props {
   heading: string
-  answers: { question: string; body: string[] }[]
+  answers: {
+    id: string
+    study: { name: string; slug: string; href: string } | undefined
+    question: string
+    body: string[]
+  }[]
 }
 const { heading, answers } = Astro.props
 ---
@@ -9,17 +14,35 @@ const { heading, answers } = Astro.props
 <section id="about" class="chapter text-ink" tabindex="-1" aria-labelledby="about-title">
   <div>
     <h2 id="about-title">{heading}</h2>
-    {answers.map(({ question, body }) => (
+    {answers.map(({ id, study, question, body }) => (
       <article class="grid gap-4 border-t border-black/20 py-7 md:grid-cols-[34%_1fr] md:gap-10">
         <h3 class="font-display text-2xl font-medium tracking-tight">{question}</h3>
         <div class="max-w-[60ch] space-y-3 text-[#363e46]">
           {body.map((line) => (
             <p>
-              {line
-                .split('**')
-                .map((part, i) =>
-                  i % 2 ? <strong class="font-display font-medium text-ink">{part}</strong> : part,
-                )}
+              {line.split('**').map((part, i) =>
+                i % 2 ? (
+                  <strong class="font-display font-medium text-ink">{part}</strong>
+                ) : study ? (
+                  part.split(study.name).map((segment, index) => (
+                    <>
+                      {index > 0 && (
+                        <a
+                          class="text-accent underline underline-offset-4"
+                          data-study={study.slug}
+                          href={study.href}
+                          id={'answer-' + id}
+                        >
+                          {study.name}
+                        </a>
+                      )}
+                      {segment}
+                    </>
+                  ))
+                ) : (
+                  part
+                ),
+              )}
             </p>
           ))}
         </div>

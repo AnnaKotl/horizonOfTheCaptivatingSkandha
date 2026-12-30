@@ -1,0 +1,112 @@
+---
+import type { Study } from './model'
+import { home, type Locale } from '../../domain/routes'
+import Device from './Device.astro'
+interface Props {
+  study: Study
+  locale: Locale
+  text: { work: string; approach: string; previous: string; next: string }
+}
+const { study, locale, text } = Astro.props
+---
+
+<article lang={locale} class="study" data-case={study.slug} aria-labelledby="case-name">
+  <a class="case-back" href={home(locale) + '#work'} data-about={text.approach}>
+    <svg
+      width="22"
+      height="22"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.6"
+      aria-hidden="true"
+    >
+      <path d="M20 12H4m7-7-7 7 7 7" />
+    </svg>
+    <span>{text.work}</span>
+  </a>
+  <div class="study-grid">
+    <div class="study-head">
+      <h1 id="case-name" tabindex="-1">
+        {study.name}
+      </h1>
+      <p>
+        {study.role} <span>· {study.credit}</span>
+      </p>
+    </div>
+    <figure
+      class="study-media"
+      aria-label={locale === 'uk' ? 'Екрани проєкту' : 'Project screens'}
+      data-gallery={JSON.stringify(study.gallery)}
+      data-follow={study.afterSelection}
+    >
+      <div class="screen-area" aria-live="polite" aria-atomic="true">
+        <Device frame={study.frames.find((f) => f.id === study.initial)!} />
+      </div>
+      {study.frames
+        .filter((f) => f.id !== study.initial)
+        .map((frame) => (
+          <template>
+            <Device frame={frame} />
+          </template>
+        ))}
+      <div class="frame-controls" hidden>
+        {[-1, 1].map((dir) => (
+          <button type="button" aria-label={dir === 1 ? text.next : text.previous} data-step={dir}>
+            <svg
+              viewBox="0 0 24 24"
+              width="24"
+              height="24"
+              stroke="currentColor"
+              stroke-width="1.7"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path d={dir === 1 ? 'm9 5 7 7-7 7' : 'm15 5-7 7 7 7'} />
+            </svg>
+          </button>
+        ))}
+      </div>
+      <p
+        role="status"
+        data-error={locale === 'uk' ? 'Не вдалося завантажити кадр' : 'Could not load this image'}
+      ></p>
+      <details class="frame-links">
+        <summary>{locale === 'uk' ? 'Усі зображення' : 'All images'}</summary>
+        {study.frames.map((frame) => (
+          <a class="block py-2 underline" href={frame.src}>
+            {frame.alt}
+          </a>
+        ))}
+      </details>
+    </figure>
+    <div class="story-copy">
+      <h2>{study.headline}</h2>
+      {study.paragraphs.map((p) => (
+        <p class:list={{ outcome: p.result }}>{p.text}</p>
+      ))}
+      <p class="tools-used" lang="en">
+        {study.stack}
+      </p>
+      <div class="outlets">
+        {study.links.map((link) => (
+          <a href={link.href} target="_blank" rel="noopener noreferrer">
+            <img src={link.logo} alt="" width="36" height="27" />
+            {link.label}
+            <svg
+              width="17"
+              height="17"
+              viewBox="0 0 16 16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              aria-hidden="true"
+            >
+              <path d="M3 13 13 3M4 3h9v9" />
+            </svg>
+          </a>
+        ))}
+      </div>
+    </div>
+  </div>
+</article>

@@ -1,0 +1,33 @@
+---
+import { getCollection } from 'astro:content'
+import type { GetStaticPaths } from 'astro'
+import { studyContent, type Study } from '../../../content/studies'
+import { copy } from '../../../content/profile'
+import { locales, localeSegment, type Locale } from '../../../domain/routes'
+import Portfolio from '../../../layouts/Portfolio.astro'
+import CaseStudy from '../../../features/work/CaseStudy.astro'
+
+export const getStaticPaths = (async () => {
+  const projects = await getCollection('cases', ({ data }) => !!data.ready)
+  return projects.flatMap(({ data }) =>
+    locales.map((locale) => ({
+      params: { locale: localeSegment(locale), slug: data.slug },
+      props: { locale, study: studyContent(data, locale) },
+    })),
+  )
+}) satisfies GetStaticPaths
+interface Props {
+  locale: Locale
+  study: Study
+}
+const { locale, study } = Astro.props
+const text = copy[locale]
+---
+
+<Portfolio
+  locale={locale}
+  slug={study.slug}
+  title={study.name + ' — ' + study.headline + ' · ' + text.name}
+>
+  <CaseStudy text={text} study={study} locale={locale} />
+</Portfolio>

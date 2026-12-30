@@ -8,7 +8,14 @@ interface Project {
   frames: { id: string; sources: Record<string, { previews?: string[] | undefined }> }[]
   gallery: string[][]
   afterSelection?: string | undefined
-  entries: { id: string; order: number; first: string; sequence: string[]; mobile: boolean }[]
+  entries: {
+    id: string
+    order: number
+    first: string
+    sequence: string[]
+    mobile: boolean
+    scroll?: { next: string } | undefined
+  }[]
 }
 
 function unique(values: string[], field: string) {
@@ -91,6 +98,11 @@ export function checkProjects(
     for (const entry of p.entries) {
       if (!entry.sequence.includes(entry.first))
         throw new Error(p.id + '.entries: missing initial frame ' + entry.first)
+      if (entry.scroll) {
+        if (entry.sequence.length !== 1 || entry.first === entry.scroll.next)
+          throw new Error(p.id + '.entries: invalid scroll')
+        galleryOrder(p, entry.scroll.next)
+      }
       for (const key of entry.sequence) galleryOrder(p, key)
     }
   }

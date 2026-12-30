@@ -1,22 +1,61 @@
 ---
+import './mosaic.css'
+import type { Mosaic } from './model'
+
 interface Props {
   heading: string
-  projects: { name: string; headline: string; credit: string }[]
+  projects: { name: string; headline: string; credit: string; study: Mosaic | undefined }[]
 }
 const { heading, projects } = Astro.props
+const ordered = [...projects].sort((a, b) => Number(!!b.study) - Number(!!a.study))
+const studies = projects.flatMap((p) => (p.study ? [p.study] : []))
 ---
 
-<section class="chapter bg-paper text-ink" id="work" aria-labelledby="work-title" tabindex="-1">
-  <div>
-    <h2 id="work-title">{heading}</h2>
-    <ul>
-      {projects.map(({ name, headline, credit }) => (
-        <li class="grid items-baseline gap-x-5 gap-y-1 border-t border-black/20 py-5 md:grid-cols-[32%_1fr_auto]">
-          <h3 class="font-display text-2xl font-medium tracking-tight">{name}</h3>
+<section id="work" aria-labelledby="work-title" tabindex="-1">
+  <div class="work-index">
+    <h2 id="work-title" class="sr-only">
+      {heading}
+    </h2>
+    {studies.map((study) => (
+      <div class="mosaic" aria-label={study.name} role="group">
+        {study.entries.map((entry) => (
+          <a
+            href={study.href}
+            id={entry.id}
+            data-study={study.slug}
+            data-piece={study.id}
+            data-current={entry.first}
+            data-labels={JSON.stringify(entry.labels)}
+            data-full={JSON.stringify(entry.full)}
+            data-scroll={entry.scroll?.next}
+            data-threshold={entry.scroll?.threshold}
+            data-step={entry.step}
+            class:list={['tile', { 'desktop-only': !entry.mobile, tall: !!entry.scroll }]}
+            aria-label={entry.labels[entry.first]}
+          >
+            <span class="film">
+              {entry.previews.map((frame) => (
+                <img
+                  data-src={frame.previews[0]!.src}
+                  data-large={frame.previews[1]?.src}
+                  data-width={frame.previews[0]!.width}
+                  data-frame={frame.id}
+                  alt=""
+                  decoding="async"
+                />
+              ))}
+            </span>
+            <span class="tile-label">{entry.labels[entry.first]}</span>
+          </a>
+        ))}
+      </div>
+    ))}
+    <ul class="project-list">
+      {ordered.map(({ name, credit, headline }) => (
+        <li>
+          <h3>{name}</h3>
           <p>{headline}</p>
-          <span class="text-base text-[#54585b]" lang="en">
-            {credit}
-          </span>
+          <span lang="en">{credit}</span>
         </li>
       ))}
     </ul>

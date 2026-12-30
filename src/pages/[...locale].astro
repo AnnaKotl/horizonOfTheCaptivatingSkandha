@@ -6,11 +6,10 @@ import Approach from '../features/approach/Approach.astro'
 import Career from '../features/career/Career.astro'
 import Personal from '../features/personal/Personal.astro'
 import { profile } from '../content/profile'
-import { alternate, home, locales, localeSegment, type Locale } from '../domain/routes'
+import { locales, localeSegment, type Locale } from '../domain/routes'
 import Contact from '../features/contact/Contact.astro'
 import Hero from '../features/hero/Hero.astro'
-import Page from '../layouts/Page.astro'
-import Header from '../ui/Header.astro'
+import Portfolio from '../layouts/Portfolio.astro'
 
 export const getStaticPaths = (() =>
   locales.map((locale) => ({
@@ -23,25 +22,10 @@ interface Props {
 }
 
 const { locale } = Astro.props
-const { text, cv, navigation, projects, answers, channels, stages, independent } =
-  homeContent(locale)
-const other = alternate(locale)
+const { text, cv, projects, answers, channels, stages, independent } = homeContent(locale)
 ---
 
-<Page locale={locale} title={`${text.name} — ${profile.role}`} skip={text.skip}>
-  <Header
-    slot="header"
-    name={text.name}
-    labels={navigation}
-    projectsAction={text.projectsAction}
-    contactAction={text.contactAction}
-    cv={cv}
-    download={text.download}
-    locale={locale}
-    switchLabel={text.switchLanguage}
-    other={other}
-    href={home(other)}
-  />
+<Portfolio locale={locale} title={`${text.name} — ${profile.role}`}>
   <Hero role={profile.role} intro={text.intro} cta={text.cta} />
   <Work heading={text.work} projects={projects} />
   <Approach heading={text.how} answers={answers} />
@@ -59,7 +43,4 @@ const other = alternate(locale)
     present={text.present}
   />
   <Personal heading={text.personal} projects={independent} />
-  <script>
-    import '../browser/home'
-  </script>
-</Page>
+</Portfolio>

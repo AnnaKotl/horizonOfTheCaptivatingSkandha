@@ -11,9 +11,11 @@ interface Props {
   locale: Locale
   switchLabel: string
   other: Locale
+  base?: string
   href: string
 }
 const {
+  base = '',
   name,
   labels,
   projectsAction,
@@ -41,11 +43,11 @@ const actions = [
 ] as const
 ---
 
-<header class="pointer-events-none fixed inset-x-0 z-10">
+<header data-compact={base ? true : undefined} class="pointer-events-none fixed inset-x-0 z-10">
   <div class="dock pointer-events-auto mx-auto flex items-center justify-between">
     <a
       class="brand flex min-h-[44px] items-center font-display font-medium hover:text-ice"
-      href="#top"
+      href={base + '#top'}
     >
       <svg viewBox="0 0 35 30" width="29" height="25" aria-hidden="true">
         <path
@@ -59,7 +61,7 @@ const actions = [
 
     <nav class="flex items-center">
       {sections.map((id) => (
-        <a class="flex items-center min-h-11 hover:text-ice" href={'#' + id}>
+        <a class="flex items-center min-h-11 hover:text-ice" href={base + '#' + id}>
           {labels[id]}
         </a>
       ))}
@@ -68,7 +70,7 @@ const actions = [
   <div class="rail fixed flex font-display font-medium">
     {actions.map(({ key, label, icon }) => (
       <a
-        href={key === 'cv' ? cv : '#' + key}
+        href={key === 'cv' ? cv : base + '#' + key}
         class={key}
         aria-label={label}
         download={key === 'cv'}
@@ -95,6 +97,7 @@ const actions = [
     </a>
   </div>
 </header>
+
 <style>
   header {
     top: max(18px, env(safe-area-inset-top));

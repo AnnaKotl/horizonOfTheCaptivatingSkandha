@@ -48,6 +48,7 @@ const metric = approved
 export const caseSchema = approved.extend({
   id,
   slug: id,
+  ready: z.boolean().optional(),
   name: text,
   role: text,
   credit: z.enum(['Freelance', 'Echocode']),
@@ -67,6 +68,8 @@ export const caseSchema = approved.extend({
         id,
         order: z.int().nonnegative(),
         first: id,
+        scroll: z.strictObject({ next: id, threshold: z.number().gt(0).lt(1) }).optional(),
+        step: z.number().min(0).max(1).optional(),
         mobile: z.boolean(),
         sequence: z.array(id).min(1),
       }),

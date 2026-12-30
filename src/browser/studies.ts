@@ -1,0 +1,295 @@
+import { alternate, casePath, home, type Locale } from '../domain/routes'
+import { gallery, type Selection } from '../features/work/gallery'
+import { mosaic, visibleFrame } from '../features/work/mosaic'
+import { fetchStudy, selectFrame, unfold, fadeIndex, fold } from '../features/work/study'
+
+interface Origin {
+  id: string
+  top: number
+  width: number
+  about: boolean
+}
+interface Visit {
+  slug: string
+  selection: Selection
+  right: boolean
+  origin?: Origin | undefined
+  embedded: boolean
+}
+interface Transfer {
+  visit?: Visit
+  origin?: Origin
+}
+const transferKey = 'relief:case'
+function transfer(url: string, data: Transfer) {
+  try {
+    sessionStorage.setItem(transferKey, JSON.stringify({ url, ...data, time: Date.now() }))
+  } catch {
+    /* Links work without storage. */
+  }
+}
+function receive(): Transfer {
+  try {
+    const raw = sessionStorage.getItem(transferKey)
+    sessionStorage.removeItem(transferKey)
+    if (raw) {
+      const data = JSON.parse(raw)
+      if (data.url === location.href && Date.now() - data.time < 15000) return data
+    }
+  } catch {
+    return {}
+  }
+  return {}
+}
+
+export function studies(header: HTMLElement, reduced: MediaQueryList, stop: () => void) {
+  const locale = document.documentElement.lang as Locale
+  const language = header.querySelector<HTMLAnchorElement>('.language')!
+  const work = document.getElementById('work')
+  const index = work?.querySelector<HTMLElement>('.work-index')
+  const direct = document.querySelector<HTMLElement>('main > [data-case]')
+  const refresh = index ? mosaic(index, reduced) : undefined
+  const title = document.title
+  const transferred = receive()
+  let request: AbortController | undefined
+  let visit: Visit | undefined
+  let album: ReturnType<typeof gallery> | undefined
+  let article: HTMLElement | undefined
+  let endExit: (() => void) | undefined
+  let endFade: (() => void) | undefined
+  function cancel() {
+    request?.abort()
+    request = undefined
+    work?.removeAttribute('aria-busy')
+  }
+  function mount(node: HTMLElement, entry: Visit) {
+    endExit?.()
+    endExit = undefined
+    visit = entry
+    article = node
+    const save = () => history.replaceState({ ...history.state, study: entry }, '')
+    node.classList.toggle('from-right', entry.right)
+    const back = node.querySelector<HTMLAnchorElement>('.case-back')!
+    if (entry.origin?.about) {
+      back.hash = 'about'
+      back.querySelector('span')!.textContent = back.dataset.about!
+    }
+    language.href = casePath(alternate(locale), entry.slug)
+    album = gallery(node, reduced, entry.selection, save)
+    save()
+  }
+  function restore(origin: Origin) {
+    let source = document.getElementById(origin.id)
+    if (source && !source.offsetWidth)
+      source = source.closest('.mosaic')?.querySelector<HTMLElement>('a:not(.desktop-only)') ?? null
+    if (!source) return
+    const target =
+      innerWidth === origin.width
+        ? origin.top
+        : Math.max(85, (innerHeight - source.offsetHeight) / 2)
+    const rect = source.getBoundingClientRect()
+    window.scrollBy({
+      top: rect.top + (rect.height - source.offsetHeight) / 2 - target,
+      behavior: 'instant',
+    })
+    source.focus({ preventScroll: true })
+    refresh?.()
+  }
+  function close(restoreIndex = false) {
+    if (!work || !index || !visit) return
+    endFade?.()
+    endFade = undefined
+    album?.destroy()
+    album = undefined
+    if (article && restoreIndex && !visit.origin?.about && !reduced.matches)
+      endExit = fold(article, index, () => {
+        endExit = undefined
+      })
+    else article?.remove()
+    index.hidden = false
+    article = undefined
+    work.setAttribute('aria-labelledby', 'work-title')
+    document.title = title
+    language.href = home(alternate(locale))
+    visit = undefined
+    refresh?.()
+  }
+  async function open(link: HTMLAnchorElement, existing?: Visit) {
+    if (!work || !index) return
+    cancel()
+    const pending = new AbortController()
+    request = pending
+    const slug = link.dataset.study!
+    const initial = visibleFrame(link)
+    const bounds = link.getBoundingClientRect()
+    const top = bounds.top + (bounds.height - link.offsetHeight) / 2
+    const about = !!link.closest('#about')
+    work.setAttribute('aria-busy', 'true')
+    try {
+      const key = existing?.selection.current ?? initial
+      const src = key && link.dataset.full ? JSON.parse(link.dataset.full)[key] : undefined
+      const preload = src ? new Image() : null
+      if (preload) {
+        preload.src = src
+        pending.signal.addEventListener('abort', () => preload.removeAttribute('src'), {
+          once: true,
+        })
+      }
+      const page = await fetchStudy(locale, slug, pending.signal)
+      if (pending.signal.aborted) return
+      const selection = selectFrame(
+        page.root,
+        existing?.selection ?? (initial ? { initial, current: initial } : undefined),
+      )
+      const node = document.importNode(page.root, true)
+      const image = node.querySelector<HTMLImageElement>('.screen-area img')!
+      await image.decode()
+      if (pending.signal.aborted) return
+      const rect = link.getBoundingClientRect()
+      const origin = existing?.origin ?? { id: link.id, top, width: innerWidth, about }
+      const entry: Visit = {
+        slug,
+        selection,
+        origin,
+        right: existing?.right ?? (!about && rect.left + rect.width / 2 > innerWidth / 2),
+        embedded: true,
+      }
+      stop()
+      close()
+      const y = index.getBoundingClientRect().top
+      if (!existing) {
+        history.replaceState({ ...history.state, origin }, '')
+        history.pushState({ study: entry }, '', casePath(locale, slug))
+      }
+      history.scrollRestoration = 'manual'
+      document.title = page.title
+      if (!reduced.matches && !existing && !about) endFade = fadeIndex(index, link, y)
+      else index.hidden = true
+      work.append(node)
+      work.setAttribute('aria-labelledby', 'case-name')
+      mount(node, entry)
+      work.scrollIntoView({ behavior: 'instant' })
+      node.querySelector<HTMLElement>('#case-name')!.focus({ preventScroll: true })
+      if (!reduced.matches && !existing) unfold(node, about ? undefined : rect, entry.right)
+    } catch {
+      if (!pending.signal.aborted) {
+        if (existing) location.reload()
+        else location.assign(link.href)
+      }
+    } finally {
+      if (request === pending) cancel()
+    }
+  }
+  const restored: Origin | undefined = transferred.origin ?? history.state?.origin
+  if (direct) {
+    const slug = direct.dataset.case!
+    const saved: Visit | undefined = transferred.visit ?? history.state?.study
+    const previous = saved?.slug === slug ? saved : undefined
+    const selection = selectFrame(direct, previous?.selection)
+    mount(direct, {
+      slug,
+      selection,
+      origin: previous?.origin,
+      right: previous?.right ?? false,
+      embedded: previous?.embedded ?? false,
+    })
+  } else if (restored) {
+    window.addEventListener(
+      'pageshow',
+      () => {
+        stop()
+        requestAnimationFrame(() => restore(restored))
+      },
+      { once: true },
+    )
+  }
+  function back() {
+    if (!visit) return
+    if (visit.embedded) {
+      history.back()
+      return
+    }
+    const link = article!.querySelector<HTMLAnchorElement>('.case-back')!
+    if (visit.origin) transfer(link.href, { origin: visit.origin })
+    location.assign(link.href)
+  }
+  function click(link: HTMLAnchorElement, event: MouseEvent) {
+    cancel()
+    if (link.dataset.study && work) {
+      event.preventDefault()
+      void open(link)
+      return true
+    }
+    if (!visit) return false
+    if (link === language) {
+      album?.pause()
+      transfer(link.href, { visit: { ...visit, embedded: false } })
+      return true
+    }
+    if (link.classList.contains('case-back') || (link.hash === '#work' && work)) {
+      event.preventDefault()
+      back()
+      return true
+    }
+    if (work && header.contains(link) && link.hash) close()
+    return false
+  }
+  function pop() {
+    cancel()
+    if (direct) {
+      // Reloading a pushed URL can leave home in the same document history.
+      if (location.pathname !== casePath(locale, direct.dataset.case!)) location.reload()
+      return true
+    }
+    const next: Visit | undefined = history.state?.study
+    const origin: Origin | undefined = history.state?.origin
+    if (next) {
+      const link = next.origin && document.getElementById(next.origin.id)
+      if (link instanceof HTMLAnchorElement) void open(link, next)
+      else location.reload()
+      return true
+    }
+    if (!visit) return false
+    close(!!origin)
+    if (origin) {
+      // Chromium may focus the original fragment after popstate dispatch.
+      requestAnimationFrame(() => {
+        if (!visit && !request && history.state?.origin?.id === origin.id) restore(origin)
+      })
+    }
+    return !!origin
+  }
+  function key(event: KeyboardEvent) {
+    if (
+      event.defaultPrevented ||
+      event.ctrlKey ||
+      event.altKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      document.querySelector('dialog[open]')
+    )
+      return
+    if (event.key === 'Escape' && (request || visit)) {
+      event.preventDefault()
+      if (request) cancel()
+      else back()
+    } else if (album && article && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
+      const rect = article.getBoundingClientRect()
+      if (rect.bottom <= 0 || rect.top >= innerHeight) return
+      event.preventDefault()
+      void album.step(event.key === 'ArrowLeft' ? -1 : 1)
+    }
+  }
+  reduced.addEventListener('change', () => {
+    if (reduced.matches) {
+      endFade?.()
+      endExit?.()
+      for (const animation of article?.getAnimations({ subtree: true }) ?? []) animation.cancel()
+    }
+  })
+  window.addEventListener('pagehide', () => {
+    cancel()
+    album?.pause()
+  })
+  return { click, pop, key }
+}

@@ -34,7 +34,7 @@ test('the current gallery covers every desktop and mobile entry and all four dev
 test('the visible alternative replaces its default and the demo follows the selected image', () => {
   const c = store(catalogue)
   for (const e of c.entries)
-    for (const selected of e.sequence) {
+    for (const selected of [...e.sequence, ...(e.scroll ? [e.scroll.next] : [])]) {
       const order = galleryOrder(c, selected)
       assert.equal(order.length, c.gallery.length)
       assert.equal(order[order.indexOf(selected) + 1], 'berry-office')
@@ -93,6 +93,12 @@ for (const [label, mutate, expected] of [
     /previous/,
   ],
   ['end before start', (p) => (p.career[0].end = '2015-10'), /before start/],
+  [
+    'wrong scroll destination',
+    (p) => (store(p).entries[0].scroll.next = 'unknown'),
+    /gallery: unknown/,
+  ],
+  ['invalid scroll boundary', (p) => (store(p).entries[0].scroll.threshold = 1), /threshold/],
   ['missing gallery frame', (p) => (store(p).gallery[0] = ['missing']), /gallery: missing/],
   ['orphan frame', (p) => store(p).gallery.splice(2, 1), /unused frame/],
   ['education milestone as employment', (p) => (p.profile.currentRole = 'goit'), /currentRole/],

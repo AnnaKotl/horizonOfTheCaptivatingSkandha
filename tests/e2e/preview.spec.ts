@@ -3,7 +3,14 @@ import { copy, profile } from '../../src/content/profile'
 import { alternate, home, locales } from '../../src/domain/routes'
 
 test('Pages serves the preview policies even for an unknown case', async ({ request }) => {
-  for (const path of ['/', '/en/', '/cases/missing/', '/en/cases/missing/']) {
+  for (const path of [
+    '/',
+    '/en/',
+    '/cases/caviar-berry/',
+    '/en/cases/caviar-berry/',
+    '/cases/missing/',
+    '/en/cases/missing/',
+  ]) {
     const response = await request.get(path, { maxRedirects: 0 })
     const missing = path.includes('missing')
     expect(response.status()).toBe(missing ? 404 : 200)
@@ -13,16 +20,11 @@ test('Pages serves the preview policies even for an unknown case', async ({ requ
     expect(headers['x-content-type-options']).toBe('nosniff')
     expect(headers['referrer-policy']).toBe('no-referrer')
     expect(headers['cache-control']).toBe(missing ? 'no-store' : 'no-cache')
-    for (const directive of [
-      'default-src',
-      'base-uri',
-      'frame-ancestors',
-      'form-action',
-      'connect-src',
-    ]) {
+    for (const directive of ['default-src', 'base-uri', 'frame-ancestors', 'form-action']) {
       expect(headers['content-security-policy']).toContain(directive + " 'none'")
     }
     expect(headers['content-security-policy']).toContain("script-src 'self'")
+    expect(headers['content-security-policy']).toContain("connect-src 'self'")
     const html = await response.text()
     expect(html).toContain('name="robots" content="noindex')
     if (missing) {

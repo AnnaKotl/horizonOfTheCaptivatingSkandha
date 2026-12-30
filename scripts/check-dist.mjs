@@ -1,22 +1,31 @@
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync, lstatSync } from 'node:fs'
 import { gzipSync } from 'node:zlib'
-import { home, locales } from '../src/domain/routes.ts'
+import { casePath, home, locales } from '../src/domain/routes.ts'
 import { parsePortfolio, readPortfolio } from '../src/content/catalogue.ts'
 import { verifyResources } from '../src/content/resources.ts'
 
 const portfolio = parsePortfolio(readPortfolio())
 const { profile } = portfolio
 const resources = await verifyResources(portfolio, 'dist')
+const studies = portfolio.cases.filter((p) => p.ready)
 const externalLinks = new Set(
-  [...profile.channels.filter((c) => c.placement === 'direct'), ...portfolio.personal].flatMap(
-    ({ href }) => (typeof href === 'string' ? [href] : Object.values(href)),
-  ),
+  [
+    ...profile.channels.filter((c) => c.placement === 'direct'),
+    ...portfolio.personal,
+    ...studies.flatMap((s) => s.links),
+  ].flatMap(({ href }) => (typeof href === 'string' ? [href] : Object.values(href))),
 )
-const pages = locales.map((locale) => home(locale).slice(1) + 'index.html')
+const index = (url) => url.slice(1) + 'index.html'
+const pages = new Map(
+  locales.flatMap((locale) => [
+    [index(home(locale)), { locale }],
+    ...studies.map((study) => [index(casePath(locale, study.slug)), { locale, study }]),
+  ]),
+)
 const fixed = new Set([
   ...resources,
-  ...pages,
+  ...pages.keys(),
   '404.html',
   '_headers',
   'favicon.svg',
@@ -45,7 +54,7 @@ for (const path of files) {
   }
   if (!/\.(css|html|svg|js)$/.test(path)) continue
   let data = read(path)
-  if (pages.includes(path)) {
+  if (pages.has(path)) {
     assert(data.includes(moduleTag), 'Missing client entry: ' + path)
     data = data.replace(moduleTag, '')
   }
@@ -68,15 +77,24 @@ for (const path of files) {
   if (path.endsWith('.html')) {
     assert.match(data, /<meta name="robots" content="noindex, nofollow"/)
     assert.equal(data.match(/<h1\b/g)?.length, 1, path)
-    if (pages.includes(path)) {
-      const locale = locales[pages.indexOf(path)]
+    if (pages.has(path)) {
+      const { locale, study } = pages.get(path)
       assert(data.includes('<html lang="' + locale + '">'))
-      for (const value of [
-        profile.role,
-        'id="contact"',
-        'href="#contact"',
-        'href="mailto:' + profile.email + '"',
-      ]) {
+      for (const value of study
+        ? [
+            study.name,
+            study.role,
+            'data-case="' + study.slug + '"',
+            'href="' + home(locale) + '#work"',
+            casePath(locale === 'uk' ? 'en' : 'uk', study.slug),
+          ]
+        : [
+            ...studies.map((p) => casePath(locale, p.slug)),
+            profile.role,
+            'id="contact"',
+            'href="#contact"',
+            'href="mailto:' + profile.email + '"',
+          ]) {
         assert(data.includes(value), 'Incomplete initial HTML: ' + path)
       }
     }
@@ -86,5 +104,11 @@ assert.equal(fixed.size, 0, 'Missing: ' + [...fixed].join(', '))
 assert.match(read('fonts/OFL.txt'), /SIL OPEN FONT LICENSE Version 1.1/)
 assert(css <= 40 * 1024, 'CSS budget exceeded')
 console.log(
-  'Static preview: 3 pages, JS ' + js + ' B gzip, CSS ' + css + ' B gzip. No unexpected files.',
+  'Static preview: ' +
+    (pages.size + 1) +
+    ' pages, JS ' +
+    js +
+    ' B gzip, CSS ' +
+    css +
+    ' B gzip. No unexpected files.',
 )
