@@ -42,7 +42,7 @@ export async function terrain(
   signal: AbortSignal,
 ) {
   const { lines: rows, step, columns } = contours(width, height)
-  const lines: (Contour & { path: Path2D })[] = []
+  const lines: (Contour & { path: Path2D; edge: number })[] = []
   let deadline = performance.now() + 5
   for (const row of rows) {
     const path = new Path2D()
@@ -59,7 +59,7 @@ export async function terrain(
         connected = true
       }
     }
-    lines.push({ ...row, path })
+    lines.push({ ...row, path, edge: 0 })
     if (performance.now() >= deadline) {
       await nextTask()
       if (signal.aborted) return
@@ -79,18 +79,22 @@ export async function terrain(
   const gradient = context.createLinearGradient(0, 0, width, 0)
   for (const [at, color] of ink) gradient.addColorStop(at, color)
   const radius = Math.min(178, Math.max(112, width * 0.116))
+  const strip = Math.ceil(canvas.width / 8)
+  let settled = 0
   function stroke(from: number, to: number, bend?: Bend, progress = 1) {
+    let slowest = columns
     for (const row of lines) {
       const { phase, points } = row
       const t = Math.min(1, Math.max(0, (progress - row.delay) / 0.67))
       const end = progress === 1 ? to : Math.round(columns * (1 - (1 - t) ** 2.8))
-      const start = progress === 1 ? from : (edges.get(row) ?? 0)
+      const start = progress === 1 ? from : row.edge
+      slowest = Math.min(slowest, end)
       if (start >= end) continue
-      if (progress !== 1) edges.set(row, end)
+      if (progress !== 1) row.edge = end
       context.strokeStyle = row.ridge ? accent : gradient
       context.lineWidth = row.weight
       context.globalAlpha = row.opacity
-      if (progress === 1 && !bend) {
+      if (progress === 1 && !bend && from === 0 && to === columns) {
         context.stroke(row.path)
         continue
       }
@@ -125,8 +129,8 @@ export async function terrain(
       context.stroke()
     }
     context.globalAlpha = 1
+    return slowest
   }
-  const edges = new Map<(typeof lines)[number], number>()
   let previous: { x: number; y: number } | undefined
   function patch(x: number, y: number, bend?: Bend) {
     // Snap the clip to device pixels so repeated strokes never build a seam.
@@ -134,6 +138,9 @@ export async function terrain(
       top = Math.floor((Math.min(y, bend?.y ?? y) - radius - 6) * sy) / sy
     const w = Math.ceil((2 * radius + 14 + Math.abs(x - (bend?.x ?? x))) * sx) / sx,
       h = Math.ceil((2 * radius + 14 + Math.abs(y - (bend?.y ?? y))) * sy) / sy
+    redraw(left, top, w, h, bend)
+  }
+  function redraw(left: number, top: number, w: number, h: number, bend?: Bend) {
     context.save()
     context.beginPath()
     context.rect(left, top, w, h)
@@ -146,10 +153,19 @@ export async function terrain(
     )
     context.restore()
   }
+  function reveal(progress: number) {
+    const slowest = stroke(0, columns, undefined, progress)
+    // Remove overlapping line caps one device-aligned strip at a time behind the slowest contour.
+    const edge = Math.floor((slowest * step - 2) * sx)
+    if (edge >= settled + strip) {
+      redraw(settled / sx, 0, strip / sx, height)
+      settled += strip
+    }
+  }
   function finish() {
-    context.clearRect(0, 0, width, height)
-    stroke(0, columns)
-    edges.clear()
+    redraw(settled / sx, 0, (canvas.width - settled) / sx, height)
+    settled = 0
+    for (const row of lines) row.edge = 0
     previous = undefined
   }
   function deform(bend?: Bend) {
@@ -157,5 +173,5 @@ export async function terrain(
     if (from) patch(from.x, from.y, bend)
     previous = bend ? { x: bend.x, y: bend.y } : undefined
   }
-  return { finish, deform, reveal: (progress: number) => stroke(0, columns, undefined, progress) }
+  return { finish, deform, reveal }
 }

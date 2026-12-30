@@ -4,7 +4,10 @@ function peak(x: number, center: number, spread: number) {
   return exp(-(((x - center) / spread) ** 2))
 }
 
-function section(z: number) {
+function section(z: number, softness: number) {
+  const spread = 1 - 0.14 * softness
+  const rise = 1 - 0.13 * softness
+  const roundness = 0.66 * softness
   const left = 0.123 + 0.065 * sin(6 * z - 2.4) + 0.009 * cos(z * 18)
   const right = 0.856 + 0.052 * cos(6 * z - 3.61) + 0.012 * sin(17 * z + 1.31)
   const a = 0.432 * exp(-((abs(z - 0.372) * 3.72) ** 1.6))
@@ -21,8 +24,8 @@ function section(z: number) {
       0.009 * sin(k * 138 + z * 80 + sin(x * 257 + z * 66)) +
       0.004 * sin(k * 302 - z * 55 + 0.83 * cos(k * 216 - z * 12))
     const field =
-      a * exp(-((abs(x - left) * 7.7) ** 1.27)) +
-      b * exp(-((abs(x - right) * 7.4) ** 1.26)) +
+      a * rise * exp(-((abs(x - left) * 7.7 * spread) ** (1.27 + roundness))) +
+      b * rise * exp(-((abs(x - right) * 7.4 * spread) ** (1.26 + roundness))) +
       flank * peak(x, 0.008 + 0.052 * sin(z * 9), 0.118) +
       far * peak(x, 0.985 + 0.049 * cos(z * 10), 0.128) +
       foot *
@@ -33,7 +36,7 @@ function section(z: number) {
       0.647 +
       z * 0.36 +
       0.017 * cos(x * 23 + z * 8) -
-      (field * (1 + noise * 1.02) + noise * 0.041) * 0.93
+      (field * (1 + noise * (1.02 - 0.35 * softness)) + noise * 0.041) * 0.93
     )
   }
 }
@@ -48,6 +51,8 @@ export interface Contour {
 }
 
 export function contours(width: number, height: number) {
+  const narrow = min(1, max(0, (670 - width) / 240))
+  const softness = narrow * narrow * (3 - 2 * narrow)
   const small = width <= 630
   const columns = max(1, Math.round(min(715, width * 0.72)))
   const rows = small ? 67 : 101
@@ -57,7 +62,7 @@ export function contours(width: number, height: number) {
     for (let j = rows; j >= 0; j--) {
       const z = j / rows,
         ridge = j === Math.round(0.55 * rows)
-      const altitude = section(z)
+      const altitude = section(z, softness)
       const points = new Float32Array(columns + 1)
       let visible = false
       for (let i = 0; i <= columns; i++) {
