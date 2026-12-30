@@ -1,10 +1,20 @@
 .flash {
   -webkit-font-smoothing: auto;
   container-type: inline-size;
+  margin-top: clamp(60px, 6vw, 104px);
   width: 100%;
   background: #060708;
   color: #d2dbef;
   isolation: isolate;
+}
+@media (width <= 850px) {
+  .flash {
+    margin-top: clamp(24px, 4vw, 34px);
+  }
+}
+.flash .reveal {
+  position: absolute;
+  inset: 0;
 }
 .flash .window {
   display: grid;

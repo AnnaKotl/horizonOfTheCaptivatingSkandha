@@ -1,5 +1,6 @@
 import { backgrounds } from './landscape'
 import { render, type Point } from './render'
+import { reveal } from './reveal'
 import { stream } from './stream'
 import { W, H } from './pixels'
 import type { Motion } from '../../browser/motion'
@@ -8,7 +9,14 @@ export async function mount(root: HTMLElement, motion: Motion, life: AbortContro
   const { signal } = life
   const hit = root.querySelector('button')!
   const screen = hit.querySelector('canvas')!
+  let intro = motion.matches ? undefined : reveal(root.querySelector<HTMLElement>('.window')!)
+  function finishIntro() {
+    intro?.remove()
+    intro = undefined
+  }
+  signal.addEventListener('abort', finishIntro, { once: true })
   const scenes = await backgrounds(signal)
+  if (motion.matches) finishIntro()
   signal.throwIfAborted()
   const art = render(screen, scenes),
     code = stream(root, signal)
@@ -32,6 +40,11 @@ export async function mount(root: HTMLElement, motion: Motion, life: AbortContro
     try {
       const age = art.paint(t, hover, motion.matches)
       code(t, age, motion.matches)
+      if (intro) {
+        const progress = t / 0.9
+        if (progress >= 1) finishIntro()
+        else intro.paint(progress)
+      }
     } catch {
       life.abort()
     }
@@ -58,14 +71,32 @@ export async function mount(root: HTMLElement, motion: Motion, life: AbortContro
   }
   function sync() {
     stop()
+    if (motion.matches) finishIntro()
     if (!active()) return
     paint()
     if (!motion.matches && !signal.aborted) frame = requestAnimationFrame(loop)
   }
-  const observer = new IntersectionObserver(([entry]) => {
-    visible = !!entry?.isIntersecting
-    sync()
-  })
+  // Wait until the first tiles clear the bottom navigation on phones.
+  const desktop = 0.12,
+    phone = 0.28
+  const observer = new IntersectionObserver(
+    ([entry]) => {
+      if (!entry) return
+      const threshold = innerWidth < 670 ? phone : desktop
+      if (
+        intro &&
+        !visible &&
+        entry.intersectionRatio < threshold &&
+        entry.boundingClientRect.height * threshold < innerHeight
+      )
+        return
+      if (visible === entry.isIntersecting) return
+      visible = entry.isIntersecting
+      if (!visible) finishIntro()
+      sync()
+    },
+    { threshold: [0, desktop, phone] },
+  )
   signal.addEventListener('abort', () => {
     stop()
     observer.disconnect()
@@ -76,9 +107,11 @@ export async function mount(root: HTMLElement, motion: Motion, life: AbortContro
     c.addEventListener('contextlost', () => life.abort(), { signal })
   motion.addEventListener('change', sync, { signal })
   motion.addEventListener('pause', sync, { signal })
+  hit.addEventListener('focus', finishIntro, { signal })
   hit.addEventListener(
     'pointerdown',
     (e) => {
+      finishIntro()
       drag = !e.isPrimary
       down = e
     },
@@ -115,6 +148,7 @@ export async function mount(root: HTMLElement, motion: Motion, life: AbortContro
     'click',
     (e) => {
       if ((e.detail && drag) || motion.paused) return
+      finishIntro()
       const p = e.detail ? coords(e) : { x: W / 2, y: H / 2 }
       art.select(t, p, motion.matches)
       if (motion.matches) paint()
