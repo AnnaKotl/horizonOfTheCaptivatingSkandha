@@ -1,0 +1,374 @@
+{
+  "groups": [
+    {
+      "name": "Backend & API",
+      "items": [
+        {
+          "name": "TypeScript",
+          "href": "https://www.typescriptlang.org/docs/"
+        },
+        {
+          "name": "Node.js",
+          "href": "https://nodejs.org/docs/latest/api/"
+        },
+        {
+          "name": "NestJS",
+          "href": "https://docs.nestjs.com/"
+        },
+        {
+          "name": "Express",
+          "href": "https://expressjs.com/"
+        },
+        {
+          "name": "REST",
+          "href": "https://developer.mozilla.org/en-US/docs/Glossary/REST"
+        },
+        {
+          "name": "WebSocket",
+          "href": "https://developer.mozilla.org/en-US/docs/Web/API/WebSocket"
+        },
+        {
+          "name": "Swagger",
+          "href": "https://swagger.io/docs/"
+        }
+      ]
+    },
+    {
+      "name": "Data",
+      "items": [
+        {
+          "name": "MongoDB",
+          "href": "https://www.mongodb.com/docs/"
+        },
+        {
+          "name": "SQL",
+          "href": "https://www.postgresql.org/docs/current/tutorial-sql.html"
+        },
+        {
+          "name": "Firestore",
+          "href": "https://firebase.google.com/docs/firestore"
+        },
+        {
+          "name": "Redis",
+          "href": "https://redis.io/docs/"
+        },
+        {
+          "name": "Supabase",
+          "href": "https://supabase.com/docs"
+        }
+      ]
+    },
+    {
+      "name": "Web & Motion",
+      "items": [
+        {
+          "name": "React",
+          "href": "https://react.dev/learn"
+        },
+        {
+          "name": "Next.js",
+          "href": "https://nextjs.org/docs"
+        },
+        {
+          "name": "Vue",
+          "href": "https://vuejs.org/guide/"
+        },
+        {
+          "name": "Astro",
+          "href": "https://docs.astro.build/"
+        },
+        {
+          "name": "Tailwind CSS",
+          "href": "https://tailwindcss.com/docs"
+        },
+        {
+          "name": "GSAP",
+          "href": "https://gsap.com/docs/v3/"
+        },
+        {
+          "name": "Three.js",
+          "href": "https://threejs.org/docs/"
+        }
+      ]
+    },
+    {
+      "name": "Mobile",
+      "items": [
+        {
+          "name": "React Native",
+          "href": "https://reactnative.dev/docs/getting-started"
+        },
+        {
+          "name": "TestFlight",
+          "href": "https://developer.apple.com/testflight/"
+        },
+        {
+          "name": "App Store Connect",
+          "href": "https://developer.apple.com/help/app-store-connect/"
+        },
+        {
+          "name": "Google Play",
+          "href": "https://developer.android.com/distribute"
+        },
+        {
+          "name": "RevenueCat",
+          "href": "https://www.revenuecat.com/docs/"
+        }
+      ]
+    },
+    {
+      "name": "Integrations",
+      "items": [
+        {
+          "name": {
+            "uk": "Дія",
+            "en": "Diia"
+          },
+          "href": "https://integration.diia.gov.ua/"
+        },
+        {
+          "name": "Nova Poshta API",
+          "href": "https://api-portal.novapost.com/"
+        },
+        {
+          "name": "Telegram Bot API",
+          "href": "https://core.telegram.org/bots/api"
+        },
+        {
+          "name": "SMTP",
+          "href": "https://www.rfc-editor.org/rfc/rfc5321"
+        },
+        {
+          "name": "Webhooks",
+          "href": "https://docs.github.com/en/webhooks/about-webhooks"
+        }
+      ]
+    },
+    {
+      "name": "Payments",
+      "items": [
+        {
+          "name": "monobank",
+          "href": "https://monobank.ua/api-docs/acquiring"
+        },
+        {
+          "name": "LiqPay",
+          "href": "https://www.liqpay.ua/doc"
+        },
+        {
+          "name": "Stripe",
+          "href": "https://docs.stripe.com/"
+        }
+      ]
+    },
+    {
+      "name": "Infrastructure & DevOps",
+      "items": [
+        {
+          "name": "Linux",
+          "href": "https://docs.kernel.org/"
+        },
+        {
+          "name": "Nginx",
+          "href": "https://nginx.org/en/docs/"
+        },
+        {
+          "name": "DNS",
+          "href": "https://www.cloudflare.com/learning/dns/what-is-dns/"
+        },
+        {
+          "name": "Google Cloud",
+          "href": "https://cloud.google.com/docs"
+        },
+        {
+          "name": "Firebase",
+          "href": "https://firebase.google.com/docs"
+        },
+        {
+          "name": "Cloudflare",
+          "href": "https://developers.cloudflare.com/"
+        },
+        {
+          "name": "CI/CD",
+          "href": "https://docs.gitlab.com/ci/"
+        },
+        {
+          "name": "GitHub Actions",
+          "href": "https://docs.github.com/actions"
+        }
+      ]
+    },
+    {
+      "name": "Testing & Analytics",
+      "items": [
+        {
+          "name": "Playwright",
+          "href": "https://playwright.dev/docs/intro"
+        },
+        {
+          "name": "Vitest",
+          "href": "https://vitest.dev/guide/"
+        },
+        {
+          "name": "Sentry",
+          "href": "https://docs.sentry.io/"
+        },
+        {
+          "name": "Web Vitals",
+          "href": "https://web.dev/articles/vitals"
+        },
+        {
+          "name": "Search Console",
+          "href": "https://search.google.com/search-console/about"
+        },
+        {
+          "name": "Google Analytics",
+          "href": "https://developers.google.com/analytics"
+        }
+      ]
+    },
+    {
+      "name": "AI tools",
+      "items": [
+        {
+          "name": "Claude",
+          "href": "https://claude.ai/"
+        },
+        {
+          "name": "Codex",
+          "href": "https://developers.openai.com/codex/"
+        },
+        {
+          "name": "ChatGPT",
+          "href": "https://chatgpt.com/"
+        },
+        {
+          "name": "Gemini",
+          "href": "https://gemini.google.com/"
+        },
+        {
+          "name": "GitHub Copilot",
+          "href": "https://docs.github.com/copilot"
+        }
+      ]
+    }
+  ],
+  "technologies": [
+    {
+      "name": "App Store",
+      "icon": "app-store"
+    },
+    {
+      "name": "Firebase",
+      "icon": "firebase"
+    },
+    {
+      "name": "Google Cloud",
+      "icon": "cloud"
+    },
+    {
+      "name": "Search Console",
+      "icon": "search"
+    },
+    {
+      "name": "TypeScript",
+      "icon": "typescript"
+    },
+    {
+      "name": "React",
+      "icon": "react"
+    },
+    {
+      "name": "Next.js",
+      "icon": "next"
+    },
+    {
+      "name": "Cloudflare",
+      "icon": "cloudflare"
+    },
+    {
+      "name": "Web Vitals",
+      "icon": "vitals"
+    },
+    {
+      "name": "FPS",
+      "icon": "fps"
+    },
+    {
+      "name": "GitHub Actions",
+      "icon": "github"
+    }
+  ],
+  "interests": [
+    {
+      "icon": "yoga",
+      "name": {
+        "uk": "Йога",
+        "en": "Yoga"
+      }
+    },
+    {
+      "icon": "concert",
+      "name": {
+        "uk": "Рок-концерти",
+        "en": "Rock concerts"
+      }
+    },
+    {
+      "icon": "books",
+      "name": {
+        "uk": "Колекціонування книг",
+        "en": "Book collecting"
+      }
+    },
+    {
+      "icon": "travel",
+      "name": {
+        "uk": "Подорожі",
+        "en": "Travel"
+      }
+    },
+    {
+      "icon": "strength",
+      "name": {
+        "uk": "Силові тренування",
+        "en": "Strength training"
+      }
+    },
+    {
+      "icon": "cat",
+      "name": {
+        "uk": "Кіт Флеш",
+        "en": "Flash the cat"
+      }
+    },
+    {
+      "icon": "metal",
+      "name": {
+        "uk": "Тяжка музика",
+        "en": "Heavy music"
+      }
+    },
+    {
+      "icon": "outdoors",
+      "name": {
+        "uk": "Відпочинок",
+        "en": "Outdoors"
+      }
+    },
+    {
+      "icon": "reading",
+      "name": {
+        "uk": "Читання",
+        "en": "Reading"
+      }
+    },
+    {
+      "icon": "art",
+      "name": {
+        "uk": "Творчість",
+        "en": "Creative projects"
+      }
+    }
+  ]
+}

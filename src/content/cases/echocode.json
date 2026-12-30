@@ -1,0 +1,215 @@
+{
+  "id": "echocode",
+  "slug": "echocode",
+  "approved": true,
+  "checkedOn": "2026-12-30",
+  "name": "Echocode",
+  "role": "Tech Lead & Full-Stack Engineer",
+  "credit": "Echocode",
+  "headline": {
+    "uk": "Два сайти з єдиною аналітикою заявок",
+    "en": "One view of enquiries across two sites"
+  },
+  "paragraphs": [
+    {
+      "kind": "contribution",
+      "text": {
+        "uk": "Я керувала розробкою Echocode Digital та Echocode App від вибору технологій до запуску. Для обох сайтів створила спільний бекенд і адмінку, налаштувала інфраструктуру й автоматичне розгортання.",
+        "en": "I led development of Echocode Digital and Echocode App from choosing the stack to launch. I built a shared backend and admin panel and set up infrastructure and automated deployments for both sites."
+      }
+    },
+    {
+      "kind": "result",
+      "text": {
+        "uk": "Людина може перейти на сайт із реклами, а заявку залишити за кілька днів. Я пов’язала заявку з UTM-мітками першого візиту, тож команда бачить, яка кампанія привела клієнта.",
+        "en": "The team can trace enquiries on each site back to the campaign that brought the visitor there. I linked each enquiry to the first visit with UTM tags, even when the visitor came back later to fill in the form."
+      }
+    },
+    {
+      "kind": "team",
+      "text": {
+        "uk": "Обидва сайти ми планували разом. Менеджер проєкту продумав структуру сторінок і тексти, дизайнер підготував макети. З розробниками й QA я стежила, щоб форми й анімації працювали на різних пристроях і в різних браузерах.",
+        "en": "We planned both sites as a team. Our project manager shaped the page structure and copy, and our designer created the layouts. Throughout development, I worked with the engineers and QA team to test forms, responsive layouts and animations across browsers."
+      }
+    }
+  ],
+  "stack": ["Next.js", "TypeScript", "Firebase", "Firestore"],
+  "links": [
+    {
+      "label": "Echocode Digital",
+      "href": "https://www.echocode.digital/",
+      "logo": "media/echocode/echomark.webp"
+    },
+    {
+      "label": "Echocode App",
+      "href": "https://www.echocode.app/",
+      "logo": "media/echocode/app-logo.webp"
+    }
+  ],
+  "metrics": [],
+  "entries": [
+    {
+      "id": "entry-echo-tab",
+      "mobile": true,
+      "first": "echo-tab",
+      "sequence": ["echo-tab", "echoweb-tab"],
+      "order": 3
+    },
+    {
+      "id": "entry-echo-mob2",
+      "mobile": false,
+      "first": "echo-mob2",
+      "sequence": ["echo-mob2", "digital"],
+      "order": 4
+    },
+    {
+      "id": "entry-bapp-mob",
+      "mobile": false,
+      "first": "bapp-mob",
+      "sequence": ["bapp-mob", "app-page"],
+      "order": 5
+    },
+    {
+      "id": "entry-inquiry",
+      "mobile": false,
+      "first": "inquiry",
+      "sequence": ["inquiry"],
+      "order": 6
+    }
+  ],
+  "gallery": [
+    ["echo-tab", "echoweb-tab"],
+    ["echo-mob2", "digital"],
+    ["bapp-mob", "app-page"],
+    ["inquiry"]
+  ],
+  "frames": [
+    {
+      "id": "echo-tab",
+      "device": "tablet",
+      "alt": {
+        "uk": "Echocode Digital",
+        "en": "Echocode Digital"
+      },
+      "sources": {
+        "uk": {
+          "file": "media/echocode/echo-tab.webp",
+          "previews": [
+            "media/echocode/preview-echo-tab.webp",
+            "media/echocode/preview-echo-tab-s.webp"
+          ]
+        },
+        "en": {
+          "file": "media/echocode/echo-tab-en.webp",
+          "previews": [
+            "media/echocode/preview-echo-tab-en.webp",
+            "media/echocode/preview-echo-tab-en-s.webp"
+          ]
+        }
+      }
+    },
+    {
+      "id": "echoweb-tab",
+      "device": "tablet",
+      "alt": {
+        "uk": "Веброзробка",
+        "en": "Web development"
+      },
+      "sources": {
+        "uk": {
+          "file": "media/echocode/echoweb-tab.webp",
+          "previews": [
+            "media/echocode/preview-echoweb-tab.webp",
+            "media/echocode/preview-echoweb-tab-s.webp"
+          ]
+        },
+        "en": {
+          "file": "media/echocode/echoweb-tab-en.webp",
+          "previews": [
+            "media/echocode/preview-echoweb-tab-en.webp",
+            "media/echocode/preview-echoweb-tab-en-s.webp"
+          ]
+        }
+      }
+    },
+    {
+      "id": "echo-mob2",
+      "device": "phone",
+      "alt": {
+        "uk": "Послуги на телефоні",
+        "en": "Services on mobile"
+      },
+      "sources": {
+        "uk": {
+          "file": "media/echocode/echo-mob2.webp",
+          "previews": ["media/echocode/preview-echo-mob2.webp"]
+        },
+        "en": {
+          "file": "media/echocode/echo-mob2-en.webp",
+          "previews": ["media/echocode/preview-echo-mob2-en.webp"]
+        }
+      }
+    },
+    {
+      "id": "digital",
+      "device": "phone",
+      "alt": {
+        "uk": "Веброзробка на телефоні",
+        "en": "Web development on mobile"
+      },
+      "sources": {
+        "uk": {
+          "file": "media/echocode/digital.webp",
+          "previews": ["media/echocode/preview-digital.webp"]
+        },
+        "en": {
+          "file": "media/echocode/digital-en.webp",
+          "previews": ["media/echocode/preview-digital-en.webp"]
+        }
+      }
+    },
+    {
+      "id": "bapp-mob",
+      "device": "phone",
+      "alt": {
+        "uk": "Echocode App",
+        "en": "Echocode App"
+      },
+      "sources": {
+        "shared": {
+          "file": "media/echocode/bapp-mob.webp",
+          "previews": ["media/echocode/preview-bapp-mob.webp"]
+        }
+      }
+    },
+    {
+      "id": "app-page",
+      "device": "phone",
+      "alt": {
+        "uk": "Сторінка Food & Drink",
+        "en": "Food & Drink project page"
+      },
+      "sources": {
+        "shared": {
+          "file": "media/echocode/app-page.webp",
+          "previews": ["media/echocode/preview-app-page.webp"]
+        }
+      }
+    },
+    {
+      "id": "inquiry",
+      "device": "monitor",
+      "focusY": 35,
+      "alt": {
+        "uk": "Форма заявки Echocode App",
+        "en": "Echocode App enquiry form"
+      },
+      "sources": {
+        "shared": {
+          "file": "media/echocode/inquiry.webp",
+          "previews": ["media/echocode/preview-inquiry.webp"]
+        }
+      }
+    }
+  ]
+}

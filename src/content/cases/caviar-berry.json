@@ -1,0 +1,248 @@
+{
+  "id": "caviar-berry",
+  "slug": "caviar-berry",
+  "approved": true,
+  "checkedOn": "2026-12-30",
+  "name": "Caviar Berry",
+  "role": "Forward Deployed Engineer",
+  "credit": "Freelance",
+  "headline": {
+    "uk": "Двомовний магазин за 7 днів",
+    "en": "A bilingual store in seven days"
+  },
+  "paragraphs": [
+    {
+      "kind": "team",
+      "text": {
+        "uk": "Ми з дизайнеркою й маркетологом з нуля створили магазин для осетрового господарства. Я запустила його на домені попереднього WordPress-сайту й зберегла робочу пошту для зв’язку з клієнтами й партнерами.",
+        "en": "A designer, a marketer and I built a sturgeon farm’s online store from scratch. I replaced the old WordPress site while keeping the domain and email addresses familiar to customers and partners."
+      }
+    },
+    {
+      "kind": "contribution",
+      "text": {
+        "uk": "Як єдина розробниця я інтегрувала оплату й доставку, створила адмінку та Telegram-бота, який одразу сповіщає менеджерів про замовлення.",
+        "en": "As the sole developer, I integrated payments and shipping, built a custom admin panel and set up a Telegram bot so staff hear about new orders immediately."
+      }
+    },
+    {
+      "kind": "contribution",
+      "text": {
+        "uk": "У складському модулі мені став у пригоді досвід аптечного обліку за партіями й термінами придатності. Для наборів і окремих банок я передбачила спільний залишок. Так останню банку неможливо зарезервувати двічі.",
+        "en": "My pharmacy experience helped me design inventory tracking by batch and expiry date. Gift sets and individual jars draw from the same stock, so two orders can’t reserve the last jar."
+      }
+    },
+    {
+      "kind": "contribution",
+      "text": {
+        "uk": "Я розділила тестове й робоче середовища, налаштувала технічне SEO й підготувала картки товарів для Prom.ua та Bigl.",
+        "en": "I separated testing from production, handled technical SEO and prepared product listings for Prom.ua and Bigl."
+      }
+    },
+    {
+      "kind": "result",
+      "text": {
+        "uk": "Оплачені замовлення почали надходити вже в перший тиждень. За 30 днів після запуску весь домен, включно зі старими адресами, отримав понад {impressions} показів і {clicks}+ кліків у пошуку Google.",
+        "en": "Paid orders started coming in during launch week. In the first 30 days, the domain, including older URLs, recorded over {impressions} impressions and {clicks}+ clicks in Google Search."
+      }
+    }
+  ],
+  "stack": [
+    "Next.js",
+    "Firebase",
+    "Firestore",
+    "monobank",
+    "Nova Poshta API",
+    "Google Analytics 4",
+    "Search Console",
+    "Merchant Center",
+    "Playwright"
+  ],
+  "links": [
+    {
+      "label": "Caviar Berry",
+      "href": {
+        "uk": "https://caviar.net.ua/ua",
+        "en": "https://caviar.net.ua/en"
+      },
+      "logo": "media/caviar-berry/berrymark.webp"
+    }
+  ],
+  "metrics": [
+    {
+      "approved": true,
+      "checkedOn": "2026-12-30",
+      "id": "google-search",
+      "scope": {
+        "uk": "Весь домен зі старими URL",
+        "en": "Entire domain including older URLs"
+      },
+      "from": "2026-11-16",
+      "to": "2026-12-15",
+      "values": {
+        "impressions": 27000,
+        "clicks": 900
+      }
+    }
+  ],
+  "entries": [
+    {
+      "id": "entry-hero",
+      "mobile": true,
+      "first": "hero",
+      "sequence": ["hero"],
+      "order": 11
+    },
+    {
+      "id": "entry-product",
+      "mobile": false,
+      "first": "product",
+      "sequence": ["product", "gift"],
+      "order": 12
+    },
+    {
+      "id": "entry-opening",
+      "mobile": false,
+      "first": "opening",
+      "sequence": ["opening", "catalog"],
+      "order": 13
+    }
+  ],
+  "gallery": [
+    ["hero"],
+    ["berry-office"],
+    ["shop-tab"],
+    ["product", "opening"],
+    ["gift", "catalog"]
+  ],
+  "afterSelection": "berry-office",
+  "frames": [
+    {
+      "id": "hero",
+      "device": "laptop",
+      "alt": {
+        "uk": "Головна сторінка",
+        "en": "Homepage"
+      },
+      "sources": {
+        "uk": {
+          "file": "media/caviar-berry/hero.webp",
+          "previews": [
+            "media/caviar-berry/preview-scroll.webp",
+            "media/caviar-berry/preview-scroll-s.webp"
+          ]
+        },
+        "en": {
+          "file": "media/caviar-berry/hero-en.webp",
+          "previews": [
+            "media/caviar-berry/preview-scroll-en.webp",
+            "media/caviar-berry/preview-scroll-en-s.webp"
+          ]
+        }
+      }
+    },
+    {
+      "id": "berry-office",
+      "device": "monitor",
+      "focusY": 0,
+      "demo": true,
+      "alt": {
+        "uk": "Дашборд магазину з демоданими",
+        "en": "Store dashboard with demo data"
+      },
+      "sources": {
+        "shared": {
+          "file": "media/caviar-berry/berry-office.webp"
+        }
+      }
+    },
+    {
+      "id": "shop-tab",
+      "device": "tablet",
+      "alt": {
+        "uk": "Вітрина",
+        "en": "Storefront"
+      },
+      "sources": {
+        "uk": {
+          "file": "media/caviar-berry/shop-tab.webp"
+        },
+        "en": {
+          "file": "media/caviar-berry/shop-tab-en.webp"
+        }
+      }
+    },
+    {
+      "id": "product",
+      "device": "phone",
+      "alt": {
+        "uk": "Вибір фасування",
+        "en": "Pack sizes"
+      },
+      "sources": {
+        "uk": {
+          "file": "media/caviar-berry/product.webp",
+          "previews": ["media/caviar-berry/preview-product.webp"]
+        },
+        "en": {
+          "file": "media/caviar-berry/product-en.webp",
+          "previews": ["media/caviar-berry/preview-product-en.webp"]
+        }
+      }
+    },
+    {
+      "id": "opening",
+      "device": "phone",
+      "alt": {
+        "uk": "Мобільна головна",
+        "en": "Mobile homepage"
+      },
+      "sources": {
+        "uk": {
+          "file": "media/caviar-berry/opening.webp",
+          "previews": ["media/caviar-berry/preview-opening.webp"]
+        },
+        "en": {
+          "file": "media/caviar-berry/opening-en.webp",
+          "previews": ["media/caviar-berry/preview-opening-en.webp"]
+        }
+      }
+    },
+    {
+      "id": "gift",
+      "device": "phone",
+      "alt": {
+        "uk": "Подарункові набори",
+        "en": "Gift sets"
+      },
+      "sources": {
+        "uk": {
+          "file": "media/caviar-berry/gift.webp",
+          "previews": ["media/caviar-berry/preview-gift.webp"]
+        },
+        "en": {
+          "file": "media/caviar-berry/gift-en.webp",
+          "previews": ["media/caviar-berry/preview-gift-en.webp"]
+        }
+      }
+    },
+    {
+      "id": "catalog",
+      "device": "phone",
+      "alt": {
+        "uk": "Мобільний каталог",
+        "en": "Mobile catalogue"
+      },
+      "sources": {
+        "uk": {
+          "file": "media/caviar-berry/catalog.webp",
+          "previews": ["media/caviar-berry/preview-catalog.webp"]
+        },
+        "en": {
+          "file": "media/caviar-berry/catalog-en.webp",
+          "previews": ["media/caviar-berry/preview-catalog-en.webp"]
+        }
+      }
+    }
+  ]
+}

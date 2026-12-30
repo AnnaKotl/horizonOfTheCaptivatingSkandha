@@ -2,10 +2,21 @@ import assert from 'node:assert/strict'
 import { readFileSync, readdirSync, lstatSync } from 'node:fs'
 import { gzipSync } from 'node:zlib'
 import { home, locales } from '../src/domain/routes.ts'
-import { profile } from '../src/content/profile.ts'
+import { parsePortfolio, readPortfolio } from '../src/content/catalogue.ts'
+import { verifyResources } from '../src/content/resources.ts'
 
+const portfolio = parsePortfolio(readPortfolio())
+const { profile } = portfolio
+const resources = await verifyResources(portfolio, 'dist')
 const pages = locales.map((locale) => home(locale).slice(1) + 'index.html')
-const fixed = new Set([...pages, '404.html', '_headers', 'favicon.svg', 'fonts/OFL.txt'])
+const fixed = new Set([
+  ...resources,
+  ...pages,
+  '404.html',
+  '_headers',
+  'favicon.svg',
+  'fonts/OFL.txt',
+])
 const files = readdirSync('dist', { recursive: true }).map((path) => path.replaceAll('\\', '/'))
 const read = (path) => readFileSync('dist/' + path, 'utf8')
 let css = 0

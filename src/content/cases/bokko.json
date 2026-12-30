@@ -1,0 +1,269 @@
+{
+  "id": "bokko",
+  "slug": "bokko",
+  "approved": true,
+  "checkedOn": "2026-12-30",
+  "name": "Bokko",
+  "role": "Tech Lead & Backend Engineer",
+  "credit": "Echocode",
+  "headline": {
+    "uk": "Від торгів до підписання договору",
+    "en": "From bidding to a signed lease"
+  },
+  "paragraphs": [
+    {
+      "kind": "contribution",
+      "text": {
+        "uk": "Ми взяли на супровід два застосунки для оренди житла, бекенд і адмінку. Після аудиту погодили пріоритети із замовником. Я відповідаю за бекенд і планую спринти так, щоб розвивати продукт і поступово зменшувати технічний борг.",
+        "en": "Our team took over a live rental platform with two apps, a backend and an admin panel. After auditing the system together, we agreed on priorities with the client. I lead backend development and plan sprints to balance new features with reducing technical debt."
+      }
+    },
+    {
+      "kind": "result",
+      "text": {
+        "uk": "Ми вдосконалили торги й синхронізували підписання договору між застосунками. На кожному етапі орендар і власник бачать однаковий статус.",
+        "en": "We improved bidding and kept both apps in sync throughout lease signing. Tenants and landlords see the same status at every step."
+      }
+    },
+    {
+      "kind": "team",
+      "text": {
+        "uk": "Оновили інтеграцію з Дією для підписання договорів, створили модуль аналітики для орендодавців і додали розділ в адмінку. Також розділили тестове й робоче середовища та автоматизували перевірки безпеки.",
+        "en": "We updated the Diia integration for digital signatures, built an analytics module for landlords and added a section to the admin panel. We also separated testing from production and automated security checks."
+      }
+    }
+  ],
+  "stack": [
+    "React Native",
+    "NestJS",
+    "MongoDB",
+    "Heroku",
+    "Google Cloud",
+    "Diia",
+    "LiqPay",
+    "RevenueCat",
+    "App Store",
+    "Google Play"
+  ],
+  "links": [
+    {
+      "label": {
+        "uk": "Орендар",
+        "en": "Tenant"
+      },
+      "href": "https://www.bokko.com.ua/",
+      "logo": "media/bokko/bokkomark.webp",
+      "ios": "https://apps.apple.com/ua/app/bokko-tenant/id6748826244",
+      "android": "https://play.google.com/store/apps/details?id=com.bokko.tenant"
+    },
+    {
+      "label": {
+        "uk": "Власник",
+        "en": "Landlord"
+      },
+      "href": "https://www.bokko.in.ua/",
+      "logo": "media/bokko/bokkomark.webp",
+      "ios": "https://apps.apple.com/ua/app/bokko-lessor/id6748826225",
+      "android": "https://play.google.com/store/apps/details?id=com.bokko.lessorapp"
+    }
+  ],
+  "metrics": [
+    {
+      "approved": true,
+      "checkedOn": "2026-12-30",
+      "id": "places",
+      "scope": {
+        "uk": "Щомісячна економія команди на Google Places відносно квітня",
+        "en": "Monthly Google Places savings by the team relative to April"
+      },
+      "from": "2026-04-01",
+      "to": "2026-04-30",
+      "values": {
+        "saving": 200
+      }
+    }
+  ],
+  "entries": [
+    {
+      "id": "entry-home",
+      "mobile": true,
+      "first": "home",
+      "sequence": ["home", "offer"],
+      "order": 9
+    },
+    {
+      "id": "entry-welcome",
+      "mobile": false,
+      "first": "welcome",
+      "sequence": ["welcome", "filters"],
+      "order": 10
+    },
+    {
+      "id": "entry-orders",
+      "mobile": false,
+      "first": "orders",
+      "sequence": ["orders", "book"],
+      "order": 17
+    },
+    {
+      "id": "entry-stats",
+      "mobile": false,
+      "first": "stats",
+      "sequence": ["stats", "income"],
+      "order": 18
+    }
+  ],
+  "gallery": [
+    ["home", "offer"],
+    ["filters", "welcome"],
+    ["orders", "book"],
+    ["stats", "income"]
+  ],
+  "frames": [
+    {
+      "id": "home",
+      "device": "phone",
+      "screen": {
+        "left": -27.87,
+        "top": -11.64,
+        "width": 155.17
+      },
+      "demo": true,
+      "alt": {
+        "uk": "Оголошення · демо",
+        "en": "Listing · demo"
+      },
+      "sources": {
+        "shared": {
+          "file": "media/bokko/home.webp",
+          "previews": ["media/bokko/preview-home.webp", "media/bokko/preview-home-s.webp"]
+        }
+      }
+    },
+    {
+      "id": "offer",
+      "device": "phone",
+      "screen": {
+        "left": -27.87,
+        "top": -11.64,
+        "width": 155.17
+      },
+      "demo": true,
+      "alt": {
+        "uk": "Перегляд оголошення · демо",
+        "en": "Listing details · demo"
+      },
+      "sources": {
+        "shared": {
+          "file": "media/bokko/offer.webp",
+          "previews": ["media/bokko/preview-offer.webp", "media/bokko/preview-offer-s.webp"]
+        }
+      }
+    },
+    {
+      "id": "filters",
+      "device": "phone",
+      "screen": {
+        "left": -6.05,
+        "top": -3.8,
+        "width": 112.1
+      },
+      "demo": true,
+      "alt": {
+        "uk": "Параметри пошуку · демо",
+        "en": "Search filters · demo"
+      },
+      "sources": {
+        "shared": {
+          "file": "media/bokko/filters.webp",
+          "previews": ["media/bokko/preview-filters.webp"]
+        }
+      }
+    },
+    {
+      "id": "welcome",
+      "device": "phone",
+      "demo": true,
+      "alt": {
+        "uk": "Онбординг · демо",
+        "en": "Onboarding · demo"
+      },
+      "sources": {
+        "shared": {
+          "file": "media/bokko/welcome.webp",
+          "previews": ["media/bokko/preview-welcome.webp"]
+        }
+      }
+    },
+    {
+      "id": "orders",
+      "device": "phone",
+      "screen": {
+        "left": -27.87,
+        "top": -11.64,
+        "width": 155.17
+      },
+      "demo": true,
+      "alt": {
+        "uk": "Оплата бронювання · демо",
+        "en": "Booking payment · demo"
+      },
+      "sources": {
+        "shared": {
+          "file": "media/bokko/orders.webp",
+          "previews": ["media/bokko/preview-orders.webp"]
+        }
+      }
+    },
+    {
+      "id": "book",
+      "device": "phone",
+      "screen": {
+        "left": -27.87,
+        "top": -11.64,
+        "width": 155.17
+      },
+      "demo": true,
+      "alt": {
+        "uk": "Мої бронювання · демо",
+        "en": "Bookings · demo"
+      },
+      "sources": {
+        "shared": {
+          "file": "media/bokko/book.webp",
+          "previews": ["media/bokko/preview-book.webp"]
+        }
+      }
+    },
+    {
+      "id": "stats",
+      "device": "phone",
+      "demo": true,
+      "alt": {
+        "uk": "Аналітика орендодавця · демо",
+        "en": "Landlord analytics · demo"
+      },
+      "sources": {
+        "shared": {
+          "file": "media/bokko/stats.webp",
+          "previews": ["media/bokko/preview-stats.webp"]
+        }
+      }
+    },
+    {
+      "id": "income",
+      "device": "phone",
+      "demo": true,
+      "alt": {
+        "uk": "Аналітика доходу · демо",
+        "en": "Revenue overview · demo"
+      },
+      "sources": {
+        "shared": {
+          "file": "media/bokko/income.webp",
+          "previews": ["media/bokko/preview-income.webp"]
+        }
+      }
+    }
+  ]
+}

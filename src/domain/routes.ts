@@ -13,3 +13,7 @@ export function home(locale: Locale) {
 export function alternate(locale: Locale): Locale {
   return locale === 'uk' ? 'en' : 'uk'
 }
+
+export function casePath(locale: Locale, slug: string) {
+  return home(locale) + 'cases/' + slug + '/'
+}

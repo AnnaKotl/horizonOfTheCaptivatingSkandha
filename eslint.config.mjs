@@ -5,7 +5,7 @@ import { defineConfig, globalIgnores } from 'eslint/config'
 
 const privatePath =
   '(^|/)(server|functions|[.]local|[.]env[^/]*)(/|$)|^(astro:env/server|cloudflare:|@cloudflare/)'
-const catalogue = '(^|/)content(/|$)|^astro:content'
+const catalogue = '(^|/)content([.]config)?(/|$)|^astro:content'
 
 function boundary(files, pattern, message) {
   return {
@@ -43,7 +43,14 @@ export default defineConfig(
   astro.configs.recommended,
   {
     files: ['*.mjs', 'scripts/**/*.mjs', 'tests/**/*.mjs'],
-    languageOptions: { globals: { process: 'readonly', console: 'readonly', URL: 'readonly' } },
+    languageOptions: {
+      globals: {
+        process: 'readonly',
+        console: 'readonly',
+        URL: 'readonly',
+        structuredClone: 'readonly',
+      },
+    },
   },
   boundary(
     ['src/domain/**/*.{ts,js,mjs}'],
@@ -51,7 +58,7 @@ export default defineConfig(
     'Keep domain rules local and platform independent.',
   ),
   boundary(
-    ['src/{pages,content,layouts}/**/*.{ts,js,astro}'],
+    ['src/content.config.ts', 'src/{pages,content,layouts}/**/*.{ts,js,astro}'],
     privatePath,
     'Static builds cannot use server code or private data.',
   ),

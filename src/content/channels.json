@@ -1,0 +1,34 @@
+[
+  {
+    "name": "LinkedIn",
+    "href": "https://www.linkedin.com/in/ankotliar/",
+    "placement": "direct"
+  },
+  {
+    "name": "Telegram",
+    "href": "https://t.me/anna_kotli",
+    "placement": "direct"
+  },
+  {
+    "name": "GitHub",
+    "href": "https://github.com/AnnaKotl",
+    "placement": "direct"
+  },
+  {
+    "name": "DOU",
+    "href": "https://dou.ua/users/anna-kotliar--anna-kotlyar/",
+    "placement": "footer",
+    "icon": "media/contact/dou.webp"
+  },
+  {
+    "name": "Djinni",
+    "href": "https://djinni.co/q/dd1ef29574/",
+    "placement": "footer",
+    "icon": "media/contact/djinni.webp"
+  },
+  {
+    "name": "Instagram",
+    "href": "https://www.instagram.com/anna_ktlr/",
+    "placement": "footer"
+  }
+]

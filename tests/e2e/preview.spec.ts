@@ -58,6 +58,13 @@ test('Pages serves the preview policies even for an unknown case', async ({ requ
 
 for (const locale of locales) {
   const path = home(locale)
+  test(locale + ' serves the matching CV directly', async ({ request }) => {
+    const response = await request.get('/' + profile.cv[locale], { maxRedirects: 0 })
+    expect(response.status()).toBe(200)
+    expect(response.headers()['content-type']).toContain('application/pdf')
+    expect(response.headers()['x-robots-tag']).toContain('noindex')
+    expect((await response.body()).subarray(0, 5).toString()).toBe('%PDF-')
+  })
   const text = copy[locale]
   test.describe(`${locale} without JavaScript`, () => {
     test.use({ javaScriptEnabled: false })
@@ -131,6 +138,9 @@ for (const locale of locales) {
             ...performance.getEntriesByType('resource'),
           ] as PerformanceResourceTiming[]
           return {
+            early: resources
+              .filter((item) => /^\/(cv|media)\//.test(new URL(item.name).pathname))
+              .map((item) => item.name),
             transfer: resources.reduce((sum, item) => sum + item.transferSize, 0),
             fonts: resources.filter((item) => item.name.endsWith('.woff2')).length,
             scripts: resources.filter((item) => item.initiatorType === 'script').length,
@@ -144,6 +154,7 @@ for (const locale of locales) {
         expect(sizes.transfer).toBeLessThanOrEqual(500 * 1024)
         expect(sizes.fonts).toBe(2)
         expect(sizes.loaded).toEqual(['loaded', 'loaded'])
+        expect(sizes.early).toEqual([])
         expect(sizes.scripts).toBe(0)
         expect(sizes.posters).toBe(1)
         expect(sizes.overflow).toBe(0)

@@ -1,0 +1,68 @@
+[
+  {
+    "id": "pharmacist",
+    "track": "pharmacy",
+    "start": "2016-09",
+    "end": "2021-10",
+    "role": "Pharmacist",
+    "description": {
+      "uk": "Брала участь у відкритті аптек в області. Була наставницею для нових фармацевтів і готувала майбутніх завідувачів до роботи з командою.",
+      "en": "I helped open pharmacies across the region, mentored new pharmacists and prepared future branch managers to lead their teams."
+    }
+  },
+  {
+    "id": "manager",
+    "track": "pharmacy",
+    "start": "2021-10",
+    "end": "2025-04",
+    "previous": "pharmacist",
+    "role": "Pharmacy Manager",
+    "description": {
+      "uk": "Після підвищення відкрила аптеку з новою командою. Повідомляла про помилки й пропонувала, як зробити цифрові сервіси мережі зручнішими для колег. Під час блекаутів тестувала офлайн-продажі зі смартфона.",
+      "en": "After my promotion, I opened a pharmacy with a new team. I reported bugs and suggested ways to make the chain’s digital tools easier for staff to use and tested offline sales on phones during blackouts."
+    }
+  },
+  {
+    "id": "goit",
+    "track": "education",
+    "milestone": true,
+    "start": "2023-02",
+    "role": "Full-Stack Development",
+    "description": {
+      "uk": "Інтерес до дизайну й веброзробки привів мене на курс Full Stack у GoIT. У двох командних проєктах була Scrum Master, ще в одному — Tech Lead. До кінця року отримала перші замовлення.",
+      "en": "An interest in design and web development led me to the full-stack programme at GoIT. I was Scrum Master on two team projects and Tech Lead on a third. By the end of the year I had my first clients."
+    }
+  },
+  {
+    "id": "freelance",
+    "track": "independent",
+    "start": "2023-12",
+    "role": "Freelance Engineer",
+    "description": {
+      "uk": "Консультую клієнтів, запускаю продукти з нуля й підтримую наявні системи. Можу долучитися до команди для окремого модуля, інтеграції чи оновлення застарілого коду.",
+      "en": "I advise clients, build products from scratch and support existing systems. I also join teams to deliver a module, integrate a service or modernise legacy code."
+    }
+  },
+  {
+    "id": "full-stack",
+    "track": "echocode",
+    "start": "2024-11",
+    "end": "2025-12",
+    "role": "Full-Stack Engineer",
+    "description": {
+      "uk": "Стала першою веброзробницею Echocode. Створила сайт компанії й адмінку. Разом із командою вивчала задачі клієнтів, оцінювала обсяг робіт і планувала розробку.",
+      "en": "I joined Echocode as its first web developer and built the company website and admin panel. I worked with the team to understand client needs, estimate the work and plan delivery."
+    }
+  },
+  {
+    "id": "head",
+    "track": "echocode",
+    "start": "2026-01",
+    "previous": "full-stack",
+    "role": "Head of Full-Stack",
+    "description": {
+      "uk": "З клієнтами визначаю обсяг першого релізу. Добираю команду, планую роботу й проводжу код-рев’ю. Залежно від проєкту беру на себе весь продукт, розробку бекенду чи технічний аудит.",
+      "en": "I scope the first release with clients, put together a team, plan delivery and review code. Depending on the project, I lead the whole build, develop the backend or run a technical audit."
+    }
+  }
+]

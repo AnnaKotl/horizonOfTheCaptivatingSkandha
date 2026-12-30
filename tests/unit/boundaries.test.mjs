@@ -4,6 +4,8 @@ import { ESLint } from 'eslint'
 
 const eslint = new ESLint()
 for (const [filePath, source] of [
+  ['src/content.config.ts', "import x from './server/delivery'"],
+  ['src/ui/view.ts', "import x from '../content.config'"],
   ['src/domain/routes.ts', "export * from 'astro'"],
   [
     'src/features/contact/Contact.astro',

@@ -1,0 +1,50 @@
+[
+  {
+    "id": "vacancy",
+    "color": "vacancy-blue",
+    "label": {
+      "uk": "Вакансія",
+      "en": "Job opening"
+    },
+    "question": {
+      "uk": "Що варто знати про роль?",
+      "en": "What should I know about the role?"
+    },
+    "hint": {
+      "uk": "Опис ролі чи посилання на вакансію",
+      "en": "A role description or a link to the opening"
+    }
+  },
+  {
+    "id": "project",
+    "color": "project-blue",
+    "label": {
+      "uk": "Проєкт",
+      "en": "Project"
+    },
+    "question": {
+      "uk": "Над чим працюєте?",
+      "en": "What are you working on?"
+    },
+    "hint": {
+      "uk": "Що хочете створити або змінити?",
+      "en": "What would you like to build or change?"
+    }
+  },
+  {
+    "id": "consultation",
+    "color": "lilac",
+    "label": {
+      "uk": "Консультація",
+      "en": "Consultation"
+    },
+    "question": {
+      "uk": "Що хочете з’ясувати?",
+      "en": "What would you like to discuss?"
+    },
+    "hint": {
+      "uk": "Коротко про ситуацію й бажаний результат",
+      "en": "A little context and the outcome you’re after"
+    }
+  }
+]

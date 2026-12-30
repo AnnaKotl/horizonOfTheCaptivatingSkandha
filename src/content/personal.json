@@ -1,0 +1,144 @@
+[
+  {
+    "id": "uptilt",
+    "approved": true,
+    "checkedOn": "2026-12-30",
+    "name": "upTilt",
+    "stage": "in-development",
+    "href": "https://annakotl.github.io/upTilt/uk/",
+    "description": {
+      "uk": "Створюю двомовний атлас, якого мені бракувало на старті навчання FPV. Змоделювала дрон і пульт у 3D, щоб показати, як рухи стиків впливають на політ.",
+      "en": "I’m learning to fly FPV and building an atlas in Ukrainian and English. I modelled the drone and radio in 3D and use interactive diagrams to show how stick movements affect flight."
+    },
+    "frames": [
+      {
+        "id": "flight",
+        "device": "screen",
+        "alt": {
+          "uk": "3D-модель FPV-дрона",
+          "en": "3D model of an FPV drone"
+        },
+        "sources": {
+          "shared": {
+            "file": "media/uptilt/flight.webp"
+          }
+        }
+      },
+      {
+        "id": "gate",
+        "device": "screen",
+        "alt": {
+          "uk": "Траєкторія польоту крізь ворота",
+          "en": "Flight path through a gate"
+        },
+        "sources": {
+          "shared": {
+            "file": "media/uptilt/gate.webp"
+          }
+        }
+      },
+      {
+        "id": "plan",
+        "device": "screen",
+        "alt": {
+          "uk": "Схема розташування двигунів дрона",
+          "en": "Drone motor layout"
+        },
+        "sources": {
+          "shared": {
+            "file": "media/uptilt/plan.webp"
+          }
+        }
+      },
+      {
+        "id": "goggles",
+        "device": "screen",
+        "alt": {
+          "uk": "Політ від першої особи",
+          "en": "First-person flight view"
+        },
+        "sources": {
+          "shared": {
+            "file": "media/uptilt/goggles.webp"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "buildarium",
+    "approved": true,
+    "checkedOn": "2026-12-30",
+    "name": "Buildarium",
+    "stage": "in-development",
+    "href": "https://buildarium.pages.dev/",
+    "description": {
+      "uk": "Збираю бібліотеку стартових проєктів і компонентів. Кожен шаблон можна запустити окремо. Демо й опис архітектури допоможуть вибрати основу для свого продукту.",
+      "en": "I’m building a library of standalone starters and components. You can try a demo and explore the architecture before choosing a starting point for your product."
+    },
+    "frames": [
+      {
+        "id": "library",
+        "device": "screen",
+        "alt": {
+          "uk": "Каталог проєктів Buildarium",
+          "en": "Buildarium project library"
+        },
+        "sources": {
+          "uk": {
+            "file": "media/buildarium/light-uk.webp"
+          },
+          "en": {
+            "file": "media/buildarium/light-en.webp"
+          }
+        }
+      },
+      {
+        "id": "desktop",
+        "device": "screen",
+        "alt": {
+          "uk": "Демо магазину на комп’ютері",
+          "en": "Store demo on desktop"
+        },
+        "sources": {
+          "uk": {
+            "file": "media/buildarium/desktop.webp"
+          },
+          "en": {
+            "file": "media/buildarium/desktop-en.webp"
+          }
+        }
+      },
+      {
+        "id": "phone",
+        "device": "screen",
+        "alt": {
+          "uk": "Картка товару на телефоні",
+          "en": "Mobile product details"
+        },
+        "sources": {
+          "uk": {
+            "file": "media/buildarium/phone.webp"
+          },
+          "en": {
+            "file": "media/buildarium/phone-en.webp"
+          }
+        }
+      },
+      {
+        "id": "admin",
+        "device": "screen",
+        "demo": true,
+        "alt": {
+          "uk": "Панель магазину з демоданими",
+          "en": "Store dashboard with demo data"
+        },
+        "sources": {
+          "shared": {
+            "file": "media/buildarium/admin.webp"
+          }
+        }
+      }
+    ]
+  }
+]

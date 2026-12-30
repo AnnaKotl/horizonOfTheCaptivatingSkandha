@@ -1,0 +1,143 @@
+{
+  "id": "casa-natura",
+  "slug": "casa-natura",
+  "approved": true,
+  "checkedOn": "2026-12-30",
+  "name": "Casa Natura",
+  "role": "Sole Full-Stack Engineer",
+  "credit": "Echocode",
+  "headline": {
+    "uk": "Від ідеї до готового магазину за місяць",
+    "en": "From concept to a working store in a month"
+  },
+  "paragraphs": [
+    {
+      "kind": "contribution",
+      "text": {
+        "uk": "Маючи лише референс і візуальну концепцію головної сторінки, я спроєктувала шлях покупця від вибору засобів за ароматом до оплати. Окремо продумала, як команда оброблятиме замовлення.",
+        "en": "The client provided a reference and a visual concept for the homepage. I mapped out how shoppers would browse by scent and check out, and how staff would process orders."
+      }
+    },
+    {
+      "kind": "contribution",
+      "text": {
+        "uk": "Розробила сторінки магазину та їхні мобільні версії, додала автозаповнення адреси й оплату через Stripe. Для команди створила адмінку з різними рівнями доступу.",
+        "en": "I designed the remaining pages and mobile layouts. I built a checkout with address autocomplete and Stripe payments, and a back office with role-based access for staff."
+      }
+    },
+    {
+      "kind": "result",
+      "text": {
+        "uk": "Після року стабільної роботи магазину я перенесла його з Vercel на VPS клієнта й передала команді повний контроль над сайтом та інфраструктурою.",
+        "en": "After a year of stable operation on Vercel, I migrated the store to the client’s own VPS. Their team now has full control of both the store and its hosting."
+      }
+    }
+  ],
+  "stack": ["Next.js", "Tailwind CSS", "Stripe", "Mailchimp", "Nginx"],
+  "links": [
+    {
+      "label": "Casa Natura",
+      "href": "https://www.deltagreen.it/linee",
+      "logo": "media/casa-natura/natura-logo.webp"
+    }
+  ],
+  "metrics": [],
+  "entries": [
+    {
+      "id": "entry-casa-tab",
+      "mobile": true,
+      "first": "casa-tab",
+      "sequence": ["casa-tab"],
+      "order": 14
+    },
+    {
+      "id": "entry-breeze",
+      "mobile": false,
+      "first": "breeze",
+      "sequence": ["breeze"],
+      "order": 15
+    },
+    {
+      "id": "entry-casa-shop",
+      "mobile": false,
+      "first": "casa-shop",
+      "sequence": ["casa-shop", "cleaner"],
+      "order": 16
+    }
+  ],
+  "gallery": [["casa-tab"], ["agrumi-wide"], ["breeze"], ["cleaner", "casa-shop"]],
+  "frames": [
+    {
+      "id": "casa-tab",
+      "device": "tablet",
+      "alt": {
+        "uk": "Лінійки продукції",
+        "en": "Product ranges"
+      },
+      "sources": {
+        "shared": {
+          "file": "media/casa-natura/casa-tab.webp",
+          "previews": [
+            "media/casa-natura/preview-casa-tab.webp",
+            "media/casa-natura/preview-casa-tab-s.webp"
+          ]
+        }
+      }
+    },
+    {
+      "id": "agrumi-wide",
+      "device": "laptop",
+      "alt": {
+        "uk": "Agrumi di Sicilia",
+        "en": "Agrumi di Sicilia"
+      },
+      "sources": {
+        "shared": {
+          "file": "media/casa-natura/agrumi-wide.webp"
+        }
+      }
+    },
+    {
+      "id": "breeze",
+      "device": "phone",
+      "alt": {
+        "uk": "Серія Brezza Marina",
+        "en": "Brezza Marina range"
+      },
+      "sources": {
+        "shared": {
+          "file": "media/casa-natura/breeze.webp",
+          "previews": ["media/casa-natura/preview-breeze.webp"]
+        }
+      }
+    },
+    {
+      "id": "cleaner",
+      "device": "phone",
+      "alt": {
+        "uk": "Картка товару",
+        "en": "Product details"
+      },
+      "sources": {
+        "shared": {
+          "file": "media/casa-natura/cleaner.webp",
+          "previews": ["media/casa-natura/preview-cleaner.webp"]
+        }
+      }
+    },
+    {
+      "id": "casa-shop",
+      "device": "phone",
+      "alt": {
+        "uk": "Каталог на телефоні",
+        "en": "Mobile shop"
+      },
+      "sources": {
+        "shared": {
+          "file": "media/casa-natura/casa-shop.webp",
+          "previews": ["media/casa-natura/preview-casa-shop.webp"]
+        }
+      }
+    }
+  ]
+}

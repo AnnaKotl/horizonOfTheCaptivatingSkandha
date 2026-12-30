@@ -1,0 +1,162 @@
+{
+  "id": "alpaca-expo",
+  "slug": "alpaca-expo",
+  "approved": true,
+  "checkedOn": "2026-12-30",
+  "name": "Alpaca Expo",
+  "role": "Full-Stack Engineer & Tech Lead",
+  "credit": "Echocode",
+  "headline": {
+    "uk": "Від прототипу до інтерактивного портфоліо",
+    "en": "From prototype to interactive portfolio"
+  },
+  "paragraphs": [
+    {
+      "kind": "contribution",
+      "text": {
+        "uk": "У прототипі Alpaca Expo Group було два файли з понад 12 тисячами рядків коду в кожному. Я розділила код на незалежні модулі, доопрацювала вигляд і поведінку всіх секцій та підготувала сайт до запуску.",
+        "en": "Alpaca Expo Group’s prototype came in two files of over 12,000 lines each. I split the code into reusable modules, refined the visuals and interactions across the site and prepared it for production."
+      }
+    },
+    {
+      "kind": "result",
+      "text": {
+        "uk": "Найбільше уваги потребували динамічне портфоліо й сцена Perfect Event, де кожна планета відкриває відео про послугу. Після кількох ітерацій у Safari вдалося зменшити споживання пам’яті й зберегти плавність анімацій та якість відео.",
+        "en": "The dynamic portfolio and Perfect Event scene were the biggest performance challenges. Each planet opens a video about a service. It took several rounds of optimisation in Safari to reduce memory use while keeping the animations smooth and the video sharp."
+      }
+    },
+    {
+      "kind": "team",
+      "text": {
+        "uk": "Над запуском працювала з фронтенд-розробником і фахівцем із WordPress, який під’єднав адмінку й опублікував сайт.",
+        "en": "I worked with a frontend engineer and a WordPress developer, who connected the admin panel and deployed the site."
+      }
+    }
+  ],
+  "stack": ["JavaScript", "GSAP", "Vite", "Vimeo", "WordPress"],
+  "links": [
+    {
+      "label": "Alpaca Expo Group",
+      "href": "https://gambling.alpacaexpogroup.com/",
+      "logo": "media/alpaca-expo/alpaca-logo.webp"
+    }
+  ],
+  "metrics": [],
+  "entries": [
+    {
+      "id": "entry-approach",
+      "mobile": true,
+      "first": "approach",
+      "sequence": ["approach", "show"],
+      "order": 0
+    },
+    {
+      "id": "entry-events",
+      "mobile": false,
+      "first": "events",
+      "sequence": ["events"],
+      "order": 1
+    },
+    {
+      "id": "entry-expo-mob",
+      "mobile": false,
+      "first": "expo-mob",
+      "sequence": ["expo-mob", "reasons"],
+      "order": 2
+    }
+  ],
+  "gallery": [["show", "approach"], ["events"], ["expo-mob", "reasons"], ["stand"]],
+  "frames": [
+    {
+      "id": "show",
+      "device": "laptop",
+      "alt": {
+        "uk": "Планети Perfect Event",
+        "en": "Perfect Event planets"
+      },
+      "sources": {
+        "shared": {
+          "file": "media/alpaca-expo/show.webp",
+          "previews": [
+            "media/alpaca-expo/preview-show.webp",
+            "media/alpaca-expo/preview-show-s.webp"
+          ]
+        }
+      }
+    },
+    {
+      "id": "approach",
+      "device": "laptop",
+      "alt": {
+        "uk": "Перший екран Alpaca",
+        "en": "Alpaca homepage"
+      },
+      "sources": {
+        "shared": {
+          "file": "media/alpaca-expo/approach.webp",
+          "previews": [
+            "media/alpaca-expo/preview-approach.webp",
+            "media/alpaca-expo/preview-approach-s.webp"
+          ]
+        }
+      }
+    },
+    {
+      "id": "events",
+      "device": "monitor",
+      "focusY": 12,
+      "alt": {
+        "uk": "Виставки та івенти",
+        "en": "Event portfolio"
+      },
+      "sources": {
+        "shared": {
+          "file": "media/alpaca-expo/events.webp",
+          "previews": ["media/alpaca-expo/preview-events.webp"]
+        }
+      }
+    },
+    {
+      "id": "expo-mob",
+      "device": "phone",
+      "alt": {
+        "uk": "Мобільна головна",
+        "en": "Mobile homepage"
+      },
+      "sources": {
+        "shared": {
+          "file": "media/alpaca-expo/expo-mob.webp",
+          "previews": ["media/alpaca-expo/preview-expo-mob.webp"]
+        }
+      }
+    },
+    {
+      "id": "reasons",
+      "device": "phone",
+      "alt": {
+        "uk": "Чому клієнти повертаються",
+        "en": "Why clients come back"
+      },
+      "sources": {
+        "shared": {
+          "file": "media/alpaca-expo/reasons.webp",
+          "previews": ["media/alpaca-expo/preview-reasons.webp"]
+        }
+      }
+    },
+    {
+      "id": "stand",
+      "device": "monitor",
+      "focusY": 35,
+      "alt": {
+        "uk": "Відеосцена Stand",
+        "en": "Stand video"
+      },
+      "sources": {
+        "shared": {
+          "file": "media/alpaca-expo/stand.webp"
+        }
+      }
+    }
+  ]
+}

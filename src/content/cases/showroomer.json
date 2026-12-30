@@ -1,0 +1,124 @@
+{
+  "id": "showroomer",
+  "slug": "showroomer",
+  "approved": true,
+  "checkedOn": "2026-12-30",
+  "name": "Showroomer",
+  "role": "Backend Engineer",
+  "credit": "Echocode",
+  "headline": {
+    "uk": "Бекенд і адмінка для мапи шоурумів",
+    "en": "A backend and admin panel for a showroom map"
+  },
+  "paragraphs": [
+    {
+      "kind": "team",
+      "text": {
+        "uk": "Це мій перший проєкт у ролі Backend Engineer. Увесь бекенд і адмінку розробила самостійно. Разом із замовницею, менеджером і Flutter-розробником визначили межі MVP та запланували наступні етапи.",
+        "en": "Showroomer was my first dedicated backend role. As the sole backend engineer, I worked with the client, project manager and Flutter developer to define the first release and plan later phases."
+      }
+    },
+    {
+      "kind": "result",
+      "text": {
+        "uk": "Я спроєктувала бізнес-логіку й реалізувала її в API. Власники додають шоуруми, модератори перевіряють зміни в адмінці, а відвідувачі шукають місця на мапі й зберігають їх в обраному.",
+        "en": "I designed the core business rules and built the API and admin panel. Owners submit showrooms, moderators review changes, and visitors can find and save places on the map."
+      }
+    },
+    {
+      "kind": "contribution",
+      "text": {
+        "uk": "Лукбуки й події винесла в окремі модулі, які можна розвивати незалежно. Для основних сценаріїв і помилок написала автотести, описала API у Swagger і підготувала документацію для команди.",
+        "en": "I kept lookbooks and events in separate modules so the team could extend them independently. I wrote tests for core flows and error handling, documented the API in Swagger and prepared technical guides for the team."
+      }
+    }
+  ],
+  "stack": ["Node.js", "JavaScript", "Next.js", "TypeScript", "Firebase", "Swagger"],
+  "links": [],
+  "metrics": [],
+  "entries": [
+    {
+      "id": "entry-intro1",
+      "mobile": true,
+      "first": "intro1",
+      "sequence": ["intro1", "intro2"],
+      "order": 7
+    },
+    {
+      "id": "entry-intro3",
+      "mobile": false,
+      "first": "intro3",
+      "sequence": ["intro3"],
+      "order": 8
+    }
+  ],
+  "gallery": [["intro1"], ["intro2"], ["intro3"]],
+  "frames": [
+    {
+      "id": "intro1",
+      "device": "phone",
+      "alt": {
+        "uk": "Знайомство із застосунком",
+        "en": "Welcome"
+      },
+      "sources": {
+        "uk": {
+          "file": "media/showroomer/intro1.webp",
+          "previews": [
+            "media/showroomer/preview-intro1.webp",
+            "media/showroomer/preview-intro1-s.webp"
+          ]
+        },
+        "en": {
+          "file": "media/showroomer/intro1-en.webp",
+          "previews": [
+            "media/showroomer/preview-intro1-en.webp",
+            "media/showroomer/preview-intro1-en-s.webp"
+          ]
+        }
+      }
+    },
+    {
+      "id": "intro2",
+      "device": "phone",
+      "alt": {
+        "uk": "Мапа шоурумів",
+        "en": "Showroom map"
+      },
+      "sources": {
+        "uk": {
+          "file": "media/showroomer/intro2.webp",
+          "previews": [
+            "media/showroomer/preview-intro2.webp",
+            "media/showroomer/preview-intro2-s.webp"
+          ]
+        },
+        "en": {
+          "file": "media/showroomer/intro2-en.webp",
+          "previews": [
+            "media/showroomer/preview-intro2-en.webp",
+            "media/showroomer/preview-intro2-en-s.webp"
+          ]
+        }
+      }
+    },
+    {
+      "id": "intro3",
+      "device": "phone",
+      "alt": {
+        "uk": "Події",
+        "en": "Events"
+      },
+      "sources": {
+        "uk": {
+          "file": "media/showroomer/intro3.webp",
+          "previews": ["media/showroomer/preview-intro3.webp"]
+        },
+        "en": {
+          "file": "media/showroomer/intro3-en.webp",
+          "previews": ["media/showroomer/preview-intro3-en.webp"]
+        }
+      }
+    }
+  ]
+}

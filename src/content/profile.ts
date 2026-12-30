@@ -1,6 +1,10 @@
 import type { Locale } from '../domain/routes'
+import channels from './channels.json' with { type: 'json' }
 
 export const profile = {
+  currentRole: 'head',
+  channels,
+  cv: { uk: 'cv/Anna-Kotliar-uk.pdf', en: 'cv/Anna-Kotliar-en.pdf' },
   role: 'Forward Deployed Engineer',
   email: 'kotlyaranya1771@gmail.com',
 } as const
@@ -16,10 +20,62 @@ interface Copy {
   message: string
   missing: string
   back: string
+  work: string
+  approach: string
+  experience: string
+  personal: string
+  download: string
+  view: string
+  how: string
+  tech: string
+  interests: string
+  technologies: string
+  close: string
+  previous: string
+  next: string
+  question: string
+  hint: string
+  replyTo: string
+  replyHint: string
+  send: string
+  sending: string
+  sent: string
+  failed: string
+  unknown: string
+  copyEmail: string
+  copied: string
+  backToTop: string
+  copyright: string
 }
 
 export const copy = {
   uk: {
+    work: 'Кейси',
+    approach: 'Підхід',
+    experience: 'Досвід',
+    personal: 'Власні проєкти',
+    download: 'Завантажити CV',
+    view: 'Переглянути CV',
+    how: 'Як я працюю',
+    tech: 'Мій техстек',
+    interests: 'Захоплення',
+    technologies: 'Технології',
+    close: 'Закрити',
+    previous: 'Попередній кадр',
+    next: 'Наступний кадр',
+    question: 'Що хочете обговорити?',
+    hint: 'Запитання, ідея або посилання',
+    replyTo: 'Куди відповісти?',
+    replyHint: 'Імейл або зручний месенджер',
+    send: 'Надіслати',
+    sending: 'Надсилаю…',
+    sent: 'Успішно надіслано',
+    failed: 'Не вдалося надіслати. Напишіть мені напряму.',
+    unknown: 'Надсилання не підтверджено.',
+    copyEmail: 'Скопіювати email',
+    copied: 'Адресу скопійовано',
+    backToTop: 'Нагору',
+    copyright: '© Анна Котляр, Україна',
     name: 'Анна Котляр',
     intro:
       'Керую full-stack розробкою в Echocode. Беруся за окремий модуль у команді або за весь продукт від ідеї до релізу.',
@@ -33,6 +89,32 @@ export const copy = {
     back: 'На головну',
   },
   en: {
+    work: 'Work',
+    approach: 'Approach',
+    experience: 'Experience',
+    personal: 'My projects',
+    download: 'Download CV',
+    view: 'View CV',
+    how: 'How I work',
+    tech: 'My tech stack',
+    interests: 'Interests',
+    technologies: 'Technologies',
+    close: 'Close',
+    previous: 'Previous image',
+    next: 'Next image',
+    question: 'What would you like to discuss?',
+    hint: 'A question, an idea or a link',
+    replyTo: 'Where can I reach you?',
+    replyHint: 'Email or your preferred messenger',
+    send: 'Send',
+    sending: 'Sending…',
+    sent: 'Message sent',
+    failed: 'Sending failed. Please contact me directly.',
+    unknown: 'Delivery is unconfirmed.',
+    copyEmail: 'Copy email',
+    copied: 'Email copied',
+    backToTop: 'Back to top',
+    copyright: '© Anna Kotliar, Ukraine',
     name: 'Anna Kotliar',
     intro:
       'I lead full-stack engineering at Echocode. I can own a single module on your team or take a product from an idea to launch.',

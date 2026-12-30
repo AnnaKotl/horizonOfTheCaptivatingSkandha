@@ -1,0 +1,116 @@
+[
+  {
+    "id": "scope",
+    "caseId": "caviar-berry",
+    "question": {
+      "uk": "З чого почнемо?",
+      "en": "Where do we start?"
+    },
+    "title": {
+      "uk": "Від чого залежить план роботи",
+      "en": "How I plan the work"
+    },
+    "body": [
+      {
+        "uk": "Для окремої інтеграції зазвичай достатньо узгодити **очікуваний результат**, обмеження та строки. Якщо змінюємо цілий процес, спершу дивлюся, як команда працює зараз і де втрачає час.",
+        "en": "For a single integration, we can usually agree on **the outcome**, constraints and timeline up front. When we’re redesigning a workflow, I first watch how the team works and where they lose time."
+      },
+      {
+        "uk": "Для {case} важливо було залучити покупців із Google й підготуватися до сезону. Я спроєктувала адмінку під роботу менеджерів. Вони бачать замовлення й залишки в одному вікні, а система сама перевіряє оплати й сповіщає команду.",
+        "en": "For {case}, the priorities were visibility in Google Search and readiness for peak season. I designed a custom admin panel so staff can see orders and stock in one place. The system checks payments and notifies the team automatically."
+      }
+    ]
+  },
+  {
+    "id": "team",
+    "caseId": "echocode",
+    "question": {
+      "uk": "Долучишся до команди?",
+      "en": "Can you join our team?"
+    },
+    "title": {
+      "uk": "Від веброзробниці до Head of Full-Stack",
+      "en": "From web developer to Head of Full-Stack"
+    },
+    "body": [
+      {
+        "uk": "В {case} я була єдиною веброзробницею. Тоді компанія спеціалізувалася виключно на розробці для iOS. Разом із дизайнерами, менеджерами й QA ми запустили вебнапрям і пройшли шлях від сайту компанії до інтернет-магазинів і бекендів для клієнтів.",
+        "en": "At {case}, I was the only web developer in a company focused exclusively on iOS development. Together with designers, project managers and QA engineers, I started our web practice. We went from building our own website to delivering online stores and backends for clients."
+      },
+      {
+        "uk": "Тепер я **очолюю цей напрям**. З клієнтами визначаю обсяг робіт, з командою оцінюю строки й планую релізи. Також долучаюся до найму.",
+        "en": "I now **lead that team**. I scope projects with clients, estimate delivery times and plan releases with engineers. I also help hire new team members."
+      }
+    ],
+    "note": {
+      "uk": "І все це, звісно, щоб мій кіт Флеш жив у достатку й їв тільки найкращий корм.",
+      "en": "All so my cat Flash can live comfortably and eat only the best food, of course."
+    }
+  },
+  {
+    "id": "audit",
+    "caseId": "bokko",
+    "metricId": "places",
+    "question": {
+      "uk": "А якщо продукт уже працює?",
+      "en": "What if it’s already live?"
+    },
+    "title": {
+      "uk": "Як визначаю, з чого почати зміни",
+      "en": "How I prioritise changes"
+    },
+    "body": [
+      {
+        "uk": "Спершу з’ясовую, що змінилося для бізнесу й користувачів. Разом із командою перевіряємо найризикованіші ділянки системи.",
+        "en": "I start by asking what changed for the business and its customers. The team and I then check the parts of the system where failures would be most costly."
+      },
+      {
+        "uk": "Коли власник {case} повідомив про різке зростання витрат на Google Places, ми з командою усунули зайві запити до API, замінили ключі й обмежили доступ. Щомісячні витрати скоротили **більш ніж на ${saving}**.",
+        "en": "When the owner of {case} flagged a spike in the Google Places bill, our team removed redundant API calls, rotated keys and restricted access. We cut monthly Google Places costs by **more than ${saving}**."
+      }
+    ]
+  },
+  {
+    "id": "support",
+    "caseId": "caviar-berry",
+    "question": {
+      "uk": "Що після запуску?",
+      "en": "What happens after launch?"
+    },
+    "title": {
+      "uk": "Як підтримую продукт після релізу",
+      "en": "Keeping a product running after launch"
+    },
+    "body": [
+      {
+        "uk": "Після запуску беру продукт на супровід. Стежу за навантаженням, аналізую помилки й оновлюю залежності. **До піку продажів** перевіряю, де система може дати збій, і заздалегідь усуваю слабкі місця.",
+        "en": "I support the product after launch. I monitor load, investigate errors and keep dependencies up to date. **Before peak sales periods**, I check where the system might fail and address those risks early."
+      },
+      {
+        "uk": "Для {case} я зареєструвала сайт у Google Search Console, налаштувала Merchant Center й підключила Google Analytics 4. Перевіряю індексацію та стежу, щоб ціни й наявність у товарному фіді відповідали даним на сайті й вимогам Google.",
+        "en": "For {case}, I registered the site in Google Search Console, set up Merchant Center and integrated Google Analytics 4. I monitor indexing and check that prices and availability in the product feed match the store and meet Google’s requirements."
+      }
+    ]
+  },
+  {
+    "id": "ai",
+    "question": {
+      "uk": "Як працюєш з AI?",
+      "en": "How do you use AI?"
+    },
+    "title": {
+      "uk": "Що делегую, а що роблю сама",
+      "en": "What I delegate and what I handle"
+    },
+    "body": [
+      {
+        "uk": "Розбиваю роботу на етапи й визначаю, як перевірити результат кожного. AI доручаю незалежні задачі зі зрозумілими критеріями, наприклад підготувати тести чи порівняти варіанти реалізації. Даю лише потрібний контекст **без ключів і чутливих даних**.",
+        "en": "I break the work into stages and define how to verify each result. I give AI self-contained tasks with clear criteria, such as drafting tests or comparing implementations. I share only what the task needs, **without credentials or sensitive data**."
+      },
+      {
+        "uk": "Паралельно працюю над архітектурою, налаштовую інфраструктуру й доступи. Перед релізом перевіряю код, запускаю тести й сама вирішую, які зміни прийняти.",
+        "en": "In parallel, I work on the architecture, infrastructure and access controls. Before release, I review the code, run tests and decide which changes to accept."
+      }
+    ]
+  }
+]
