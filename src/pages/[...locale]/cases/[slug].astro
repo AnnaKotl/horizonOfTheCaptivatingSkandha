@@ -9,18 +9,30 @@ import CaseStudy from '../../../features/work/CaseStudy.astro'
 
 export const getStaticPaths = (async () => {
   const projects = await getCollection('cases', ({ data }) => !!data.ready)
+  const links = projects
+    .map(({ data }) => ({
+      name: data.name,
+      slug: data.slug,
+      order: Math.min(...data.entries.map((e) => e.order)),
+    }))
+    .sort((a, b) => a.order - b.order)
   return projects.flatMap(({ data }) =>
     locales.map((locale) => ({
       params: { locale: localeSegment(locale), slug: data.slug },
-      props: { locale, study: studyContent(data, locale) },
+      props: {
+        locale,
+        study: studyContent(data, locale),
+        others: links.filter((link) => link.slug !== data.slug),
+      },
     })),
   )
 }) satisfies GetStaticPaths
 interface Props {
   locale: Locale
   study: Study
+  others: Pick<Study, 'name' | 'slug'>[]
 }
-const { locale, study } = Astro.props
+const { locale, study, others } = Astro.props
 const text = copy[locale]
 ---
 
@@ -29,5 +41,5 @@ const text = copy[locale]
   slug={study.slug}
   title={study.name + ' — ' + study.headline + ' · ' + text.name}
 >
-  <CaseStudy text={text} study={study} locale={locale} />
+  <CaseStudy others={others} text={text} study={study} locale={locale} />
 </Portfolio>

@@ -1,3 +1,4 @@
+import type { Motion } from './motion'
 import { personal } from '../features/personal/personal'
 import { career } from '../features/career/career'
 import { approach } from '../features/approach/approach'
@@ -6,7 +7,7 @@ import { home, type Locale } from '../domain/routes'
 import { sections } from '../domain/sections'
 import { localePosition, rememberLocale } from './locale'
 
-export function navigation(header: HTMLElement, reduced: MediaQueryList) {
+export function navigation(header: HTMLElement, reduced: Motion) {
   const rail = header.querySelector<HTMLElement>('.rail')!
   const language = header.querySelector<HTMLAnchorElement>('[hreflang]')!
   const links = header.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')
@@ -23,6 +24,8 @@ export function navigation(header: HTMLElement, reduced: MediaQueryList) {
   const position = localePosition(pinned)
   const projects = document.getElementById('personal')
   const projectState = projects ? personal(projects, reduced, position.personal) : undefined
+  const scene = document.querySelector<HTMLElement>('.flash')
+  let returning = pinned === projects
   let offset = position.offset
   if (pinned === about && position.reading) interview?.restore(position.reading)
   const experience = document.getElementById('career')
@@ -67,7 +70,12 @@ export function navigation(header: HTMLElement, reduced: MediaQueryList) {
     aboutHeight = about?.offsetHeight ?? 0
     positions = targets.map((node) => node.getBoundingClientRect().top + scrollY)
     if (pinned) {
-      const top = positions[targets.indexOf(pinned)]! + Math.min(offset, pinned.offsetHeight - 1)
+      let top = positions[targets.indexOf(pinned)]! + Math.min(offset, pinned.offsetHeight - 1)
+      if (returning && scene) {
+        if (position.atEnd) top = document.documentElement.scrollHeight - innerHeight
+        else if (position.windowTop !== undefined)
+          top = scene.getBoundingClientRect().top + scrollY - position.windowTop
+      }
       if (Math.abs(scrollY - top) > 1) window.scrollTo({ top, behavior: 'instant' })
     }
     schedule()
@@ -78,6 +86,7 @@ export function navigation(header: HTMLElement, reduced: MediaQueryList) {
     transition?.skipTransition()
     transition = undefined
     pinned = undefined
+    returning = false
     offset = 0
   }
   const cases = studies(header, reduced, stop, interview)
@@ -106,7 +115,14 @@ export function navigation(header: HTMLElement, reduced: MediaQueryList) {
               positions.findLastIndex((top) => top <= scrollY + 1),
             )
       const target = targets[index]!
+      const windowTop = scene?.getBoundingClientRect().top
       rememberLocale(language, target, scrollY - positions[index]!, {
+        atEnd:
+          target === projects && scrollY + innerHeight >= document.documentElement.scrollHeight - 1,
+        windowTop:
+          target === projects && windowTop !== undefined && windowTop < innerHeight
+            ? windowTop
+            : undefined,
         reading: target === about ? interview?.reading() : undefined,
         career: target === experience ? path?.reading() : undefined,
         personal: target === projects ? projectState?.() : undefined,
@@ -121,7 +137,11 @@ export function navigation(header: HTMLElement, reduced: MediaQueryList) {
     const intent = version
     const move = () => {
       if (intent !== version) return
-      if (location.hash !== link.hash)
+      const fromFooter = link.closest('footer')
+      if (fromFooter || history.state?.footer) {
+        history.replaceState({ ...history.state, footer: !!fromFooter }, '')
+      }
+      if (fromFooter || location.hash !== link.hash)
         history.pushState(null, '', home(document.documentElement.lang as Locale) + link.hash)
       if (node === about) interview?.reset()
       if (node === experience) path?.reset()
@@ -147,7 +167,14 @@ export function navigation(header: HTMLElement, reduced: MediaQueryList) {
     stop()
     if (path?.dialog.open) path.dialog.close()
     if (cases.pop()) return
-    destination(location.hash)?.focus({ preventScroll: true })
+    if (history.state?.footer) {
+      const up = document.querySelector<HTMLElement>('.to-top')
+      requestAnimationFrame(() => {
+        if (!history.state?.footer) return
+        up?.focus({ preventScroll: true })
+        scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' })
+      })
+    } else destination(location.hash)?.focus({ preventScroll: true })
     schedule()
   })
   language.addEventListener('pointerenter', () => language.removeAttribute('data-quiet'))
@@ -185,6 +212,9 @@ export function navigation(header: HTMLElement, reduced: MediaQueryList) {
       })
   })
   for (const node of targets) observer.observe(node)
+  if (scene) observer.observe(scene)
+  const footer = document.querySelector('footer')
+  if (footer) observer.observe(footer)
   if (interview) observer.observe(interview.stage)
   if (path) observer.observe(path.stage)
   measure()

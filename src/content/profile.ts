@@ -11,6 +11,8 @@ export const profile = {
 
 interface Copy {
   name: string
+  flash: string
+  landscape: string
   intro: string
   skip: string
   contact: string
@@ -20,6 +22,7 @@ interface Copy {
   message: string
   missing: string
   back: string
+  moreCases: string
   work: string
   approach: string
   experience: string
@@ -57,6 +60,7 @@ interface Copy {
 
 export const copy = {
   uk: {
+    moreCases: 'Інші кейси',
     work: 'Кейси',
     approach: 'Підхід',
     experience: 'Досвід',
@@ -93,6 +97,8 @@ export const copy = {
     backToTop: 'Нагору',
     copyright: '© Анна Котляр, Україна',
     name: 'Анна Котляр',
+    flash: 'Вікно Флеша',
+    landscape: 'Змінити краєвид за вікном Флеша',
     intro:
       'Керую full-stack розробкою в Echocode. Беруся за окремий модуль у команді або за весь продукт від ідеї до релізу.',
     skip: 'До основного вмісту',
@@ -105,6 +111,7 @@ export const copy = {
     back: 'На головну',
   },
   en: {
+    moreCases: 'Other cases',
     work: 'Work',
     approach: 'Approach',
     experience: 'Experience',
@@ -141,6 +148,8 @@ export const copy = {
     backToTop: 'Back to top',
     copyright: '© Anna Kotliar, Ukraine',
     name: 'Anna Kotliar',
+    flash: 'Flash’s window',
+    landscape: 'Change the view outside Flash’s window',
     intro:
       'I lead full-stack engineering at Echocode. I can own a single module on your team or take a product from an idea to launch.',
     skip: 'Skip to content',

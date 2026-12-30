@@ -65,7 +65,7 @@ export function unfold(root: HTMLElement, rect: DOMRect | undefined, reverse: bo
   )
   const blocks = [
     ...root.querySelectorAll('.case-back,.study-head,.story-copy > *'),
-    root.querySelector('.frame-controls')!,
+    ...root.querySelectorAll('.frame-controls, .more-cases'),
   ]
   blocks.forEach((block, index) =>
     block.animate(

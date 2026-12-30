@@ -1,8 +1,9 @@
+import type { Motion } from '../../browser/motion'
 import { desktop, mobile, paint } from './terrain'
 import { reader } from './reader'
 import { stack, type CareerPosition } from './stack'
 
-export function career(root: HTMLElement, reduced: MediaQueryList, saved?: CareerPosition) {
+export function career(root: HTMLElement, reduced: Motion, saved?: CareerPosition) {
   const stage = root.querySelector<HTMLElement>('.timeline')!
   const ascent = root.querySelector<HTMLElement>('.ascent')!
   const canvas = ascent.querySelector('canvas')!

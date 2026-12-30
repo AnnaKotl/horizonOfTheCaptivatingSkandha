@@ -1,5 +1,7 @@
+import { flight } from './flight'
+import type { Motion } from '../../browser/motion'
 import { relief } from './relief'
-export function hero(top: HTMLElement, reduced: MediaQueryList) {
+export function hero(top: HTMLElement, reduced: Motion) {
   const action = top.querySelector('a')!
   const wave = action.querySelector('span')!
   let animation: Animation | undefined
@@ -13,7 +15,7 @@ export function hero(top: HTMLElement, reduced: MediaQueryList) {
       [
         {
           transform: 'translate(' + x + 'px,' + y + 'px) translate(-50%,-50%) scale(0)',
-          opacity: 0.48,
+          opacity: 0.19,
         },
         {
           transform: 'translate(' + x + 'px,' + y + 'px) translate(-50%,-50%) scale(1)',
@@ -37,4 +39,5 @@ export function hero(top: HTMLElement, reduced: MediaQueryList) {
     if (!entries.at(-1)?.isIntersecting) cancel()
   }).observe(action)
   relief(top, reduced)
+  flight(top, reduced)
 }

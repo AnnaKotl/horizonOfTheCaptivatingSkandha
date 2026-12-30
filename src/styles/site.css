@@ -101,3 +101,36 @@ body {
   animation-duration: 0.23s;
   animation-timing-function: ease-out;
 }
+#flyby {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  opacity: 0;
+  z-index: 1;
+  width: clamp(80px, 7.8vw, 116px);
+  transform-origin: 82.6% 50%;
+  color: var(--ice);
+}
+#flyby .copter {
+  transform-origin: 95px 13px;
+}
+#top {
+  overflow: clip;
+}
+[data-loop] {
+  display: flex;
+}
+[data-loop] ul {
+  flex: none;
+}
+[data-loop] ul[aria-hidden] {
+  pointer-events: none;
+}
+.technologies[data-scroll] {
+  cursor: grab;
+  user-select: none;
+}
+.technologies[data-scroll]:active {
+  cursor: grabbing;
+}

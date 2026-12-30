@@ -1,3 +1,4 @@
+import type { Motion } from '../../browser/motion'
 const ease = (v: number) => {
   const t = Math.max(0, Math.min(1, v))
   return t * t * (3 - 2 * t)
@@ -42,7 +43,7 @@ function load(image: HTMLImageElement, width: number) {
 }
 const ready = (image: HTMLImageElement) => image.complete && image.naturalWidth > 0
 
-export function mosaic(root: HTMLElement, reduced: MediaQueryList) {
+export function mosaic(root: HTMLElement, reduced: Motion) {
   const wall = root.querySelector<HTMLElement>('.mosaic')!
   const list = root.querySelector<HTMLElement>('.project-list')!
   const compact = matchMedia(

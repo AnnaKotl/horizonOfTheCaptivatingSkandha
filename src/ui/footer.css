@@ -1,0 +1,107 @@
+.page-end {
+  width: min(88%, 1280px);
+  margin: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-block: 22px;
+  font-size: clamp(0.875rem, 1.09vw, 1.0625rem);
+  color: #c3c9cd;
+}
+.socials {
+  display: flex;
+  gap: 4px;
+  justify-content: center;
+  max-width: 100%;
+}
+.socials a,
+.to-top {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+}
+.socials svg,
+.socials img {
+  width: 22px;
+  height: 22px;
+  grid-area: 1/1;
+}
+.socials img {
+  width: 25px;
+  height: 25px;
+  filter: grayscale(1);
+  opacity: 0.83;
+}
+.socials .brand-color {
+  width: 25px;
+  height: 25px;
+  opacity: 0;
+}
+.socials a:is(:hover, :focus-visible) img {
+  filter: none;
+  opacity: 1;
+  transform: scale(1.12);
+}
+.socials a:is(:hover, :focus-visible) .brand-color {
+  opacity: 1;
+  transform: translateY(-4px) scale(1.05);
+}
+.socials a:is(:hover, :focus-visible) svg:has(+ svg) {
+  opacity: 0;
+}
+.socials a[aria-label='GitHub']:is(:hover, :focus-visible) svg {
+  color: #12181c;
+  background: white;
+  border-radius: 50%;
+  padding: 1px;
+  transform: translateY(-4px) scale(1.15);
+}
+.to-top {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px #ffffff30;
+}
+.to-top:is(:hover, :focus-visible) {
+  background: #121f46;
+  color: var(--ice);
+}
+.to-top:is(:hover, :focus-visible) svg {
+  transform: scale(1.1);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .page-end :is(svg, img, .to-top) {
+    transition:
+      transform 0.43s var(--ease),
+      filter 0.3s,
+      opacity 0.24s,
+      background-color 0.25s;
+  }
+}
+@media (max-width: 62rem) {
+  .socials {
+    order: -1;
+    width: 100%;
+    gap: 0;
+  }
+  .page-end {
+    width: 84%;
+  }
+}
+@media (max-width: 669px) {
+  .page-end {
+    width: 90%;
+    padding-bottom: calc(94px + env(safe-area-inset-bottom));
+  }
+}
+@media (max-width: 34rem) {
+  .socials a {
+    min-width: 0;
+    flex: 1;
+    max-width: 46px;
+  }
+}

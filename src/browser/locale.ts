@@ -4,6 +4,8 @@ import type { Reading } from '../features/approach/steps'
 const key = 'relief:locale-position'
 
 interface SectionState {
+  windowTop?: number | undefined
+  atEnd?: boolean | undefined
   reading?: Reading | undefined
   career?: CareerPosition | undefined
   personal?: PersonalPosition | undefined
@@ -37,6 +39,8 @@ export function localePosition(target: HTMLElement | undefined): SectionState & 
       )
         return {
           offset: Math.max(0, position.offset),
+          windowTop: Number.isFinite(position.windowTop) ? position.windowTop : undefined,
+          atEnd: position.atEnd === true,
           reading: position.reading,
           career: position.career,
           personal: position.personal,

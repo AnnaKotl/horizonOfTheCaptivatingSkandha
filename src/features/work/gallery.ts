@@ -1,15 +1,13 @@
+import { playback } from '../../browser/playback'
+import type { Motion } from '../../browser/motion'
 import { galleryOrder } from '../../domain/portfolio'
 
 export interface Selection {
+  manual?: boolean
   initial: string
   current: string
 }
-export function gallery(
-  root: HTMLElement,
-  reduced: MediaQueryList,
-  state: Selection,
-  save: () => void,
-) {
+export function gallery(root: HTMLElement, reduced: Motion, state: Selection, save: () => void) {
   const media = root.querySelector<HTMLElement>('.study-media')!
   const stage = media.querySelector<HTMLElement>('.screen-area')!
   const status = media.querySelector<HTMLElement>('[role=status]')!
@@ -103,12 +101,45 @@ export function gallery(
         }
     }
   }
-  async function step(delta: number) {
+  const manual = playback(stage, reduced, 6400, () => step(1, true), pause, signal)
+  function takeControl() {
+    stage.setAttribute('aria-live', 'polite')
+    if (state.manual) return false
+    state.manual = true
+    manual(true)
+    return true
+  }
+  function interact() {
+    if (takeControl()) save()
+  }
+  function announce() {
+    stage.setAttribute('aria-live', state.manual || reduced.matches ? 'polite' : 'off')
+  }
+  announce()
+  reduced.addEventListener('change', announce, { signal })
+  if (state.manual) manual(true)
+  const links = media.querySelector<HTMLDetailsElement>('.more-cases')
+  links?.addEventListener(
+    'toggle',
+    () => {
+      if (links.open)
+        links.scrollIntoView({ block: 'nearest', behavior: reduced.matches ? 'instant' : 'smooth' })
+    },
+    { signal },
+  )
+  media.addEventListener('focusin', interact, { signal })
+  media.addEventListener('click', interact, { signal })
+  media.addEventListener('pointerdown', interact, { signal })
+  async function step(delta: number, auto = false) {
+    const changed = !auto && takeControl()
     const token = ++version
     intent = (intent + delta + order.length) % order.length
     const key = order[intent]!
     status.textContent = ''
-    if (key === state.current) return
+    if (key === state.current) {
+      if (changed) save()
+      return
+    }
     const target = frames.get(key)!
     if (target.ownerDocument !== document) document.adoptNode(target)
     const image = target.querySelector('img')!
@@ -118,7 +149,9 @@ export function gallery(
     } catch {
       if (token === version) {
         intent = order.indexOf(state.current)
-        status.textContent = status.dataset.error!
+        if (changed) save()
+        if (auto) manual(true)
+        else status.textContent = status.dataset.error!
       }
       return
     }
@@ -165,7 +198,7 @@ export function gallery(
     { signal },
   )
   reduced.addEventListener('change', pause, { signal })
-  document.addEventListener('visibilitychange', pause, { signal })
+  reduced.addEventListener('pause', pause, { signal })
   return {
     step,
     pause,

@@ -1,0 +1,33 @@
+function velaris(x, time) {
+  const arc = x / 32
+  const wind = time / 4
+  return (
+    42 + 12 * sin(arc + wind)
+    + 6 * cos(arc * 2 - wind)
+  )
+}
+
+function lumos(time) {
+  const beat = time * 4
+  return 0.8 + 0.2 * sin(beat)
+}
+
+function lightGondor(time) {
+  const ember = sin(time * 8)
+  return 9 + 2 * ember
+}
+
+function rabbitHole(age) {
+  const speed = 300
+  return speed * age
+}
+
+function tairn(time) {
+  const gust = time * 1.4
+  return 3 * sin(gust)
+}
+
+function starlight(time) {
+  const wave = cos(time / 3)
+  return 0.6 + wave * 0.16
+}

@@ -4,6 +4,8 @@ import { homeContent } from '../content/home'
 import Work from '../features/work/Work.astro'
 import Approach from '../features/approach/Approach.astro'
 import Career from '../features/career/Career.astro'
+import Footer from '../ui/Footer.astro'
+import Flash from '../features/flash/Flash.astro'
 import Personal from '../features/personal/Personal.astro'
 import { profile } from '../content/profile'
 import { locales, localeSegment, type Locale } from '../domain/routes'
@@ -59,4 +61,6 @@ const {
     label={text.interests}
     hint={text.browseDemo}
   />
+  <Flash name={text.flash} action={text.landscape} />
+  <Footer slot="footer" {text} channels={profile.channels} email={profile.email} />
 </Portfolio>

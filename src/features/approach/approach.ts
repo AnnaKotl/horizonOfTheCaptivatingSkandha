@@ -1,3 +1,5 @@
+import { ribbon } from '../../browser/ribbon'
+import type { Motion } from '../../browser/motion'
 import { distance, questionIndex, type Reading } from './steps'
 
 function prepareLogos(root: HTMLElement) {
@@ -19,7 +21,7 @@ function prepareLogos(root: HTMLElement) {
   observer.observe(root)
 }
 
-export function approach(root: HTMLElement, reduced: MediaQueryList) {
+export function approach(root: HTMLElement, reduced: Motion) {
   const stage = root.querySelector<HTMLElement>('.approach-stage')!
   const questions = root.querySelector<HTMLElement>('.questions')!
   const compact = matchMedia(
@@ -166,6 +168,7 @@ export function approach(root: HTMLElement, reduced: MediaQueryList) {
   })
   arrange()
   prepareLogos(root)
+  ribbon(root.querySelector<HTMLElement>('.technologies')!, reduced)
   return {
     stage,
     measure,

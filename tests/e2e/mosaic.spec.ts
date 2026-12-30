@@ -74,7 +74,7 @@ test('keyboard focus and hover brighten only the matching group', async ({ page 
   await page.locator('[data-piece="alpaca-expo"]').first().focus()
   await page.keyboard.press('Tab')
   await expect(page.locator('[data-piece="alpaca-expo"].highlight')).toHaveCount(3)
-  await expect(group.last().locator('.film')).toHaveCSS('opacity', '0.885')
+  await expect(group.last().locator('.film')).toHaveCSS('opacity', '0.75')
 })
 test('coasting keeps the scroll offset even when the grid is pinned', async ({ page }) => {
   await page.setViewportSize({ width: 1175, height: 770 })

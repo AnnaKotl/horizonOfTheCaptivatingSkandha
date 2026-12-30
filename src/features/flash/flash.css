@@ -1,0 +1,147 @@
+.flash {
+  -webkit-font-smoothing: auto;
+  container-type: inline-size;
+  width: 100%;
+  background: #060708;
+  color: #d2dbef;
+  isolation: isolate;
+}
+.flash .window {
+  display: grid;
+  grid-template-columns: 76% 24%;
+  background: #060708;
+  align-items: stretch;
+  position: relative;
+}
+.flash .art {
+  width: 100%;
+  align-self: start;
+  position: relative;
+  aspect-ratio: 420/264;
+}
+.flash .sky {
+  position: absolute;
+  inset: 0;
+  cursor: default;
+  color: inherit;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: #070918;
+  overflow: hidden;
+  width: 100%;
+  height: 100%;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.flash .sky:focus-visible {
+  outline: 2px solid #90a8ff;
+  outline-offset: -3px;
+  z-index: 1;
+}
+.flash :is(canvas, img) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+.flash .art > img {
+  position: absolute;
+  inset: 0;
+}
+.flash .sky .editor {
+  position: absolute;
+  left: 9.04%;
+  top: 74.1%;
+  width: 15%;
+  height: 7.955%;
+  transform-origin: 0 0;
+  transform: matrix(1, -0.029, -0.398, 1, 0, 0);
+  image-rendering: auto;
+  font-synthesis: weight;
+}
+.flash .source {
+  overflow: hidden;
+  position: relative;
+  mask-image: linear-gradient(transparent, #000 13%, #000 92%, transparent);
+  font:
+    400 clamp(8px, 1.14cqw, 16px)/1.7 ui-monospace,
+    Menlo,
+    Consolas,
+    monospace;
+  letter-spacing: -0.02em;
+  white-space: pre;
+  user-select: none;
+  color: #a0acd0;
+  background: #060708;
+}
+.flash .text {
+  position: absolute;
+  left: 8%;
+  right: 4%;
+  top: 0;
+  will-change: transform;
+}
+.flash .line {
+  min-height: 1.7em;
+  color: #8793ab;
+  white-space: pre;
+}
+.flash .line b {
+  color: #7393f1;
+  font-weight: normal;
+}
+.flash .line i {
+  color: #b399da;
+  font-style: normal;
+}
+.flash .line em {
+  color: #c2d4f3;
+  font-style: normal;
+}
+.flash .line span {
+  color: #e7ac7e;
+}
+.flash .line u {
+  text-decoration: none;
+  color: #586882;
+}
+.flash .line.hot,
+.flash .line.hot * {
+  color: #f9ddb2;
+}
+@container (max-width:860px) {
+  .flash .window {
+    display: block;
+  }
+  .flash .source {
+    height: clamp(128px, 22cqw, 168px);
+    font-size: clamp(12px, 2cqw, 14px);
+    mask-image: linear-gradient(transparent, #000 15%, #000 90%, transparent);
+  }
+  .flash .text {
+    left: 5%;
+  }
+}
+
+.flash[data-ready] img,
+.flash[data-ready] .sample {
+  visibility: hidden;
+}
+.flash .sample {
+  position: absolute;
+  left: 8%;
+  bottom: 14%;
+  white-space: pre;
+  color: #a0acd0;
+  line-height: 1.7;
+}
+@container (max-width:860px) {
+  .flash .sample {
+    left: 5%;
+    bottom: 24%;
+  }
+}

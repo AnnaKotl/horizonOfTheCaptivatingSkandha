@@ -108,6 +108,7 @@
     0 0 0 3px #383c44;
 }
 .film {
+  opacity: 0.86;
   position: absolute;
   overflow: clip;
   inset: 0;
@@ -172,14 +173,17 @@
 
 @media (hover: hover) and (pointer: fine) {
   .film {
-    opacity: 0.885;
-    transition: opacity 0.34s ease;
-  }
-  .tile.highlight .film {
-    opacity: 1;
+    opacity: 0.75;
   }
 }
+.tile.highlight .film,
+.tile:active .film {
+  opacity: 1;
+}
 @media (prefers-reduced-motion: no-preference) {
+  .film {
+    transition: opacity 0.34s ease;
+  }
   [data-step] img {
     transition: translate 0.56s cubic-bezier(0.23, 0.74, 0.2, 1);
   }

@@ -36,8 +36,9 @@ const labels = {
     base={slug ? home(locale) : ''}
     href={slug ? casePath(other, slug) : home(other)}
   />
-  <slot />
   <script>
     import '../browser/home'
   </script>
+  <slot />
+  <slot name="footer" slot="footer" />
 </Page>

@@ -1,3 +1,4 @@
+import type { Motion } from '../../browser/motion'
 interface Glyph {
   x: number
   y: number
@@ -8,7 +9,7 @@ interface Glyph {
   index: number
 }
 
-export function codeTrail(root: HTMLElement, reduced: MediaQueryList) {
+export function codeTrail(root: HTMLElement, reduced: Motion) {
   const canvas = root.querySelector('canvas')!
   const precise = matchMedia('(hover:hover) and (pointer:fine)')
   const alphabet = '01<>?=[]{}10/~'

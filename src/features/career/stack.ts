@@ -1,3 +1,4 @@
+import type { Motion } from '../../browser/motion'
 export interface CareerPosition {
   id: string
   open: boolean
@@ -9,7 +10,7 @@ export function stack(
   root: HTMLElement,
   stage: HTMLElement,
   details: HTMLDetailsElement,
-  reduced: MediaQueryList,
+  reduced: Motion,
 ) {
   const summary = details.querySelector('summary')!
   const body = details.querySelector<HTMLElement>('.skill-body')!

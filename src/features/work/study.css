@@ -9,7 +9,8 @@
   flex-direction: column;
   gap: clamp(26px, 8svh - 37px, 54px);
 }
-.case-back {
+.case-back,
+.more-cases summary {
   display: inline-flex;
   align-self: flex-start;
   align-items: center;
@@ -191,12 +192,43 @@
   color: var(--ice);
 }
 .study-media [role='status'] {
-  position: absolute;
-  top: 100%;
   text-align: center;
   width: 100%;
   color: var(--muted);
   font-size: 0.9rem;
+}
+.more-cases {
+  scroll-margin-block: 5.5rem 8px;
+  margin-top: clamp(8px, 1.5svh, 18px);
+  text-align: center;
+}
+.more-cases summary {
+  list-style: none;
+  cursor: pointer;
+}
+.more-cases summary::-webkit-details-marker {
+  display: none;
+}
+.more-cases summary:is(:hover, :focus-visible) {
+  color: var(--ice);
+}
+.more-cases[open] svg {
+  transform: rotate(180deg);
+}
+.more-cases ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: 1.5rem;
+  padding: 0.25rem 0;
+  color: var(--paper);
+  font-size: clamp(1rem, 1.12vw, 1.125rem);
+}
+.more-cases a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  scroll-margin-block: 6rem;
 }
 .frame-links summary {
   cursor: pointer;
@@ -340,6 +372,9 @@
   }
 }
 @media (width<670px) {
+  .more-cases {
+    scroll-margin-block: 8px calc(5.5rem + env(safe-area-inset-bottom));
+  }
   body:has(main > .study) .dock {
     display: none;
   }

@@ -1,0 +1,27 @@
+---
+import poster from '../../assets/flash.webp'
+import listing from './listing.txt?raw'
+import './flash.css'
+interface Props {
+  name: string
+  action: string
+}
+const { name, action } = Astro.props
+const lines = listing.split('\n')
+const sample = [...lines.slice(-26), ...lines.slice(0, 2), lines[2]!.slice(0, 13) + '▏'].join('\n')
+---
+
+<section class="flash" aria-label={name}>
+  <div class="window">
+    <div class="art">
+      <img src={poster.src} width="420" height="264" loading="lazy" decoding="async" alt={name} />
+      <button class="sky" type="button" hidden aria-label={action}>
+        <canvas width="420" height="264" aria-hidden="true"></canvas>
+        <canvas class="editor" width="630" height="210" aria-hidden="true"></canvas>
+      </button>
+    </div>
+    <div class="source" aria-hidden="true">
+      <div class="sample">{sample}</div>
+    </div>
+  </div>
+</section>

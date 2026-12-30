@@ -1,3 +1,4 @@
+import type { Motion } from './motion'
 import type { Approach } from '../features/approach/approach'
 import { alternate, casePath, home, type Locale } from '../domain/routes'
 import { gallery, type Selection } from '../features/work/gallery'
@@ -48,7 +49,7 @@ function receive(): Transfer {
 
 export function studies(
   header: HTMLElement,
-  reduced: MediaQueryList,
+  reduced: Motion,
   stop: () => void,
   interview: Approach | undefined,
 ) {
@@ -274,7 +275,7 @@ export function studies(
       back()
       return true
     }
-    if (work && header.contains(link) && link.hash) close()
+    if (work && (header.contains(link) || link.closest('footer')) && link.hash) close()
     return false
   }
   function pop() {
@@ -314,7 +315,11 @@ export function studies(
       return
     if (event.key === 'Escape' && (request || visit)) {
       event.preventDefault()
-      if (request) cancel()
+      const menu = article?.querySelector<HTMLDetailsElement>('.more-cases[open]')
+      if (menu) {
+        menu.open = false
+        menu.querySelector('summary')!.focus()
+      } else if (request) cancel()
       else back()
     } else if (album && article && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
       const rect = article.getBoundingClientRect()

@@ -17,6 +17,9 @@ for (const locale of locales) {
       )
       await expect(page.locator('.study-head')).toContainText('Freelance')
       await expect(page.locator('.frame-links a')).toHaveCount(7)
+      await page.locator('.more-cases summary').click()
+      await expect(page.locator('.more-cases a:visible')).toHaveCount(5)
+      await expect(page.locator('.more-cases')).not.toContainText('Caviar Berry')
       await expect(page.locator('.frame-controls')).toBeHidden()
       await expect(page.locator('.language')).toHaveAttribute(
         'href',
@@ -249,4 +252,50 @@ test('return after a reload restores the original tile', async ({ page }) => {
   await expect(page).toHaveURL('/#work')
   await expect(source).toBeFocused()
   await expect(source).toBeInViewport()
+})
+
+for (const locale of locales) {
+  test(
+    locale + ' offers the other cases without dismissing the current case on Escape',
+    async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' })
+      await page.setViewportSize({
+        width: locale === 'uk' ? 1496 : 320,
+        height: locale === 'uk' ? 816 : 568,
+      })
+      await page.goto(home(locale) + '#work')
+      await page.locator('.tile[data-study="caviar-berry"]:visible').first().press('Enter')
+      const menu = page.locator('.more-cases')
+      const summary = menu.locator('summary')
+      await expect(summary).toHaveText(locale === 'uk' ? 'Інші кейси' : 'Other cases')
+      await summary.press('Enter')
+      await expect(menu.locator('a:visible')).toHaveCount(5)
+      await expect
+        .poll(() => menu.evaluate((el) => el.getBoundingClientRect().bottom - innerHeight))
+        .toBeLessThan(locale === 'uk' ? 1 : -72)
+      await page.keyboard.press('Escape')
+      await expect(summary).toBeFocused()
+      await expect(menu.locator('a:visible')).toHaveCount(0)
+      await summary.press('Space')
+      await menu.getByRole('link', { name: 'Bokko' }).click()
+      await expect(page).toHaveURL(casePath(locale, 'bokko'))
+      await expect(page.locator('#case-name')).toHaveText('Bokko')
+      await expect(page.locator('.more-cases')).not.toContainText('Bokko')
+      await page.goBack()
+      await expect(page.locator('#case-name')).toHaveText('Caviar Berry')
+    },
+  )
+}
+test('a visible gallery advances until the visitor takes control', async ({ page }) => {
+  await page.clock.install()
+  await page.goto(casePath('uk', slug))
+  const shot = page.locator(active)
+  const first = await shot.getAttribute('data-shot')
+  await expect(shot).toBeInViewport({ ratio: 0.42 })
+  await page.clock.fastForward(6500)
+  await expect(shot).not.toHaveAttribute('data-shot', first!)
+  await page.locator('.frame-controls button').first().click()
+  await expect(shot).toHaveAttribute('data-shot', first!)
+  await page.clock.fastForward(7000)
+  await expect(shot).toHaveAttribute('data-shot', first!)
 })

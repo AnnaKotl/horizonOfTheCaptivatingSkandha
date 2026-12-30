@@ -1,7 +1,8 @@
+import type { Motion } from '../../browser/motion'
 import { strength } from './contours'
 import { terrain, type Bend } from './terrain'
 
-export function relief(top: HTMLElement, reduced: MediaQueryList) {
+export function relief(top: HTMLElement, reduced: Motion) {
   const zone = top.querySelector<HTMLElement>('.relief')!
   const canvas = zone.querySelector('canvas')!
   const connection = (
@@ -165,7 +166,7 @@ export function relief(top: HTMLElement, reduced: MediaQueryList) {
   )
   window.addEventListener('pageshow', sync)
   reduced.addEventListener('change', sync)
-  connection?.addEventListener('change', sync)
+  connection?.addEventListener?.('change', sync)
   let size = ''
   const resize = () => {
     const key = [zone.clientWidth, zone.clientHeight, devicePixelRatio].join('/')

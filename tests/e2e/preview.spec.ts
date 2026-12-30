@@ -71,7 +71,7 @@ for (const locale of locales) {
       await expect(page).toHaveURL(path + '#contact')
       await expect(page.locator('#contact')).toBeFocused()
       await page.keyboard.press('Tab')
-      const mail = page.getByRole('link', { name: /Email/ })
+      const mail = page.locator('address').getByRole('link', { name: /Email/ })
       await expect(mail).toBeFocused()
       await expect(mail).toBeInViewport({ ratio: 1 })
       await expect(mail).toHaveAttribute('href', 'mailto:' + profile.email)

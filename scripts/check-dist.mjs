@@ -11,7 +11,7 @@ const resources = await verifyResources(portfolio, 'dist')
 const studies = portfolio.cases.filter((p) => p.ready)
 const externalLinks = new Set(
   [
-    ...profile.channels.filter((c) => c.placement === 'direct'),
+    ...profile.channels,
     ...portfolio.personal,
     ...portfolio.skills.groups.flatMap((group) => group.items),
     ...studies.flatMap((s) => s.links),
@@ -37,12 +37,17 @@ const fixed = new Set([
 const files = readdirSync('dist', { recursive: true }).map((path) => path.replaceAll('\\', '/'))
 const read = (path) => readFileSync('dist/' + path, 'utf8')
 const scripts = files.filter((path) => path.endsWith('.js'))
-assert.equal(scripts.length, 1, 'Expected a single client entry')
-const [entry] = scripts
+assert.equal(scripts.length, 2, 'Expected one entry and one deferred scene')
+const scene = scripts.find((path) => /^_astro\/window\.[\w-]+\.js$/.test(path))
+assert(scene, 'Missing deferred scene')
+const entry = scripts.find((path) => path !== scene)
+assert(read(entry).includes('./' + scene.slice(7)))
+fixed.add(scene)
 assert.match(entry, /^_astro\/[\w.-]+\.astro_astro_type_script_index_0_lang\.[\w-]+\.js$/)
 fixed.add(entry)
 const moduleTag = '<script type="module" src="/' + entry + '"></script>'
-const js = gzipSync(read(entry)).length
+const initial = gzipSync(read(entry)).length
+const js = initial + gzipSync(read(scene)).length
 assert(js <= 80 * 1024, 'JS budget exceeded')
 let css = 0
 for (const path of files) {
@@ -52,7 +57,7 @@ for (const path of files) {
   if (!fixed.delete(path)) {
     assert.match(
       path,
-      /^_astro\/(?:[\w.-]+\.[\w-]+\.css|Fixel(?:Text-Regular|Display-Medium)\.[\w-]+\.woff2|cursor-(?:blue|black)\.[\w-]+\.svg|relief(?:-mobile)?\.[\w-]+\.webp)$/,
+      /^_astro\/(?:[\w.-]+\.[\w-]+\.css|Fixel(?:Text-Regular|Display-Medium)\.[\w-]+\.woff2|cursor-(?:blue|black)\.[\w-]+\.svg|(?:relief(?:-mobile)?|flash)\.[\w-]+\.webp)$/,
     )
   }
   if (!/\.(css|html|svg|js)$/.test(path)) continue
@@ -78,6 +83,8 @@ for (const path of files) {
     }
   }
   if (path.endsWith('.html')) {
+    assert.equal(data.includes('class="flash"'), ['index.html', 'en/index.html'].includes(path))
+    assert(!data.includes(scene), 'Scene must load on demand')
     assert.match(data, /<meta name="robots" content="noindex, nofollow"/)
     assert.equal(data.match(/<h1\b/g)?.length, 1, path)
     if (pages.has(path)) {
@@ -98,6 +105,9 @@ for (const path of files) {
       }
       for (const value of study
         ? [
+            ...studies
+              .filter((p) => p.slug !== study.slug)
+              .map((p) => 'href="' + casePath(locale, p.slug) + '"'),
             study.name,
             study.role.replaceAll('&', '&amp;'),
             'data-case="' + study.slug + '"',
@@ -123,7 +133,9 @@ console.log(
   'Static preview: ' +
     (pages.size + 1) +
     ' pages, JS ' +
-    js +
+    initial +
+    ' + ' +
+    (js - initial) +
     ' B gzip, CSS ' +
     css +
     ' B gzip. No unexpected files.',

@@ -1,3 +1,5 @@
+import { ribbon } from '../../browser/ribbon'
+import type { Motion } from '../../browser/motion'
 import { codeTrail } from './code-trail'
 import { demo } from './demo'
 
@@ -6,47 +8,7 @@ export interface PersonalPosition {
   scroll: number
 }
 
-function interests(band: HTMLElement) {
-  const resize = new ResizeObserver(() => {
-    const overflow = band.scrollWidth > band.clientWidth
-    band.toggleAttribute('data-scroll', overflow)
-    band.tabIndex = overflow ? 0 : -1
-  })
-  resize.observe(band)
-  resize.observe(band.firstElementChild!)
-  band.addEventListener('keydown', (event) => {
-    if (event.altKey || event.metaKey || event.ctrlKey || event.shiftKey || band.tabIndex < 0)
-      return
-    const step = band.clientWidth * 0.7
-    const offset = band.scrollLeft
-    const positions: Record<string, number> = {
-      ArrowLeft: offset - step,
-      ArrowRight: offset + step,
-      Home: 0,
-      End: band.scrollWidth,
-    }
-    if (!Object.hasOwn(positions, event.key)) return
-    event.preventDefault()
-    band.scrollTo({ left: positions[event.key]!, behavior: 'smooth' })
-  })
-  let origin: PointerEvent | undefined,
-    start = 0
-  band.addEventListener('pointerdown', (event) => {
-    if (band.tabIndex < 0 || event.pointerType !== 'mouse' || event.button !== 0) return
-    origin = event
-    start = band.scrollLeft
-    band.setPointerCapture(event.pointerId)
-  })
-  band.addEventListener('pointermove', (event) => {
-    if (origin && origin.pointerId === event.pointerId)
-      band.scrollLeft = start + origin.clientX - event.clientX
-  })
-  band.addEventListener('lostpointercapture', () => {
-    origin = undefined
-  })
-}
-
-export function personal(root: HTMLElement, reduced: MediaQueryList, saved?: PersonalPosition) {
+export function personal(root: HTMLElement, reduced: Motion, saved?: PersonalPosition) {
   const band = root.querySelector<HTMLElement>('.pastimes')!
   const cards = new Map(
     Array.from(
@@ -55,7 +17,7 @@ export function personal(root: HTMLElement, reduced: MediaQueryList, saved?: Per
     ),
   )
   const clear = codeTrail(root, reduced)
-  interests(band)
+  ribbon(band, reduced, true, !!saved?.scroll)
 
   const visible = new Set<HTMLElement>()
   const observer = new IntersectionObserver(
@@ -98,17 +60,9 @@ export function personal(root: HTMLElement, reduced: MediaQueryList, saved?: Per
     if (!entry?.isIntersecting) clear()
   }).observe(root)
   reduced.addEventListener('change', pause)
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) pause()
+  reduced.addEventListener('pause', () => {
+    if (reduced.paused) pause()
   })
-  document.addEventListener(
-    'toggle',
-    (event) => {
-      if (event.target instanceof HTMLDialogElement && event.target.open) pause()
-    },
-    true,
-  )
-  window.addEventListener('pagehide', pause)
   return () => ({
     frames: Object.fromEntries(
       Array.from(cards, ([card, preview]) => [card.dataset.project!, preview.current()]),

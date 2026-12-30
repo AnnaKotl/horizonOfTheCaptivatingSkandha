@@ -1,0 +1,51 @@
+---
+import SocialIcon from './SocialIcon.astro'
+import './footer.css'
+interface Props {
+  text: { copyright: string; backToTop: string }
+  channels: { name: string; href: string; icon?: string }[]
+  email: string
+}
+const { text, channels, email } = Astro.props
+const links = [
+  { name: 'Email', href: 'mailto:' + email, icon: undefined },
+  ...['Telegram', 'LinkedIn', 'GitHub', 'Instagram', 'DOU', 'Djinni'].map((name) =>
+    channels.find((link) => link.name === name)!,
+  ),
+]
+---
+
+<footer class="page-end">
+  <span>{text.copyright}</span>
+  <div class="socials">
+    {links.map(({ name, href, icon }) => (
+      <a
+        href={href}
+        aria-label={name}
+        target={name !== 'Email' ? '_blank' : undefined}
+        rel={name !== 'Email' ? 'noreferrer' : undefined}
+      >
+        {icon ? (
+          <img alt="" loading="lazy" width="25" height="25" src={'/' + icon} />
+        ) : (
+          <SocialIcon name={name} />
+        )}
+      </a>
+    ))}
+  </div>
+  <a class="to-top" href="#top" aria-label={text.backToTop}>
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      width="25"
+      height="25"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.65"
+      stroke-linejoin="round"
+      stroke-linecap="round"
+    >
+      <path d="M5 12 12 4l7 8m-7-7v15" />
+    </svg>
+  </a>
+</footer>

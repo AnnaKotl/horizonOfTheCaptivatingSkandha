@@ -1,3 +1,5 @@
+import { playback } from '../../browser/playback'
+import type { Motion } from '../../browser/motion'
 function swipe(link: HTMLAnchorElement, change: (delta: number) => void) {
   let origin: PointerEvent | undefined
   let dragged = false
@@ -29,7 +31,7 @@ function swipe(link: HTMLAnchorElement, change: (delta: number) => void) {
   })
 }
 
-export function demo(card: HTMLElement, reduced: MediaQueryList) {
+export function demo(card: HTMLElement, reduced: Motion) {
   const link = card.querySelector<HTMLAnchorElement>('.demo')!
   const status = card.querySelector<HTMLElement>('[role=status]')!
   const first = link.querySelector<HTMLElement>('[data-scene]')!
@@ -71,7 +73,7 @@ export function demo(card: HTMLElement, reduced: MediaQueryList) {
       if (previous !== active) previous.remove()
     }
   }
-  async function select(target: number, animate = true) {
+  async function select(target: number, animate = true, auto = false) {
     const token = ++revision
     intent = target
     if (index === target) return
@@ -92,7 +94,7 @@ export function demo(card: HTMLElement, reduced: MediaQueryList) {
     if (token !== revision) return
     index = target
     present(next, animate)
-    if (animate) status.textContent = images.map((image) => image.alt).join(', ')
+    if (animate && !auto) status.textContent = images.map((image) => image.alt).join(', ')
   }
   function pause() {
     revision++
@@ -100,7 +102,16 @@ export function demo(card: HTMLElement, reduced: MediaQueryList) {
     intro?.cancel()
     settle()
   }
+  const manual = playback(
+    card,
+    reduced,
+    4300,
+    () => select((index + 1) % scenes.length, true, true),
+    pause,
+  )
+  link.addEventListener('pointerdown', () => manual(true))
   function leave() {
+    manual(link === document.activeElement)
     pause()
     played = false
     if (active !== first) {
@@ -121,10 +132,17 @@ export function demo(card: HTMLElement, reduced: MediaQueryList) {
       { duration: 660, delay, easing: 'cubic-bezier(.16,.67,.25,1)', fill: 'backwards' },
     )
   }
-  link.addEventListener('focus', () => intro?.cancel())
+  link.addEventListener('focus', () => {
+    intro?.cancel()
+    manual(true)
+  })
+  link.addEventListener('blur', () => manual(false))
   link.setAttribute('aria-describedby', 'browse-demo')
   link.setAttribute('aria-keyshortcuts', 'ArrowLeft ArrowRight')
-  swipe(link, (delta) => void select((intent + delta + scenes.length) % scenes.length))
+  swipe(link, (delta) => {
+    manual(true)
+    void select((intent + delta + scenes.length) % scenes.length)
+  })
 
   return {
     enter,
