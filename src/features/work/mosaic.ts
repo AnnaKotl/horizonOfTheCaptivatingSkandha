@@ -4,102 +4,213 @@ const ease = (v: number) => {
 }
 
 export function visibleFrame(link: HTMLAnchorElement) {
-  const rect = link.getBoundingClientRect()
-  const center = rect.left + rect.width / 2
-  for (const image of link.querySelectorAll<HTMLImageElement>('img[data-frame]')) {
-    const bounds = image.getBoundingClientRect()
-    if (
-      !link.dataset.scroll &&
-      image.naturalWidth &&
-      bounds.left <= center &&
-      bounds.right > center
-    )
-      return image.dataset.frame
+  if (link.dataset.step) {
+    const rect = link.getBoundingClientRect()
+    const center = rect.left + rect.width / 2
+    for (const image of link.querySelectorAll<HTMLImageElement>('img[data-frame]')) {
+      const bounds = image.getBoundingClientRect()
+      if (image.naturalWidth && bounds.left <= center && bounds.right > center)
+        return image.dataset.frame
+    }
   }
   return link.dataset.current
 }
 
+function highlight(wall: HTMLElement) {
+  const fine = matchMedia('(hover:hover) and (pointer:fine)')
+  const links = Array.from(wall.querySelectorAll<HTMLElement>('[data-piece]'))
+  let current: string | undefined
+  function sync() {
+    const target =
+      wall.querySelector<HTMLElement>('.tile:focus-visible') ??
+      (fine.matches ? wall.querySelector<HTMLElement>('.tile:hover') : null)
+    const id = target?.dataset.piece
+    if (id === current) return
+    current = id
+    for (const link of links) link.classList.toggle('highlight', link.dataset.piece === id)
+  }
+  for (const event of ['pointerover', 'pointerleave', 'focusin', 'focusout'])
+    wall.addEventListener(event, sync)
+  fine.addEventListener('change', sync)
+}
+
+function load(image: HTMLImageElement, width: number) {
+  const { large, src } = image.dataset
+  const target = large && width * devicePixelRatio > Number(image.dataset.width) ? large : src!
+  if (!image.hasAttribute('src') || (large === target && image.getAttribute('src') !== large))
+    image.src = target
+}
+const ready = (image: HTMLImageElement) => image.complete && image.naturalWidth > 0
+
 export function mosaic(root: HTMLElement, reduced: MediaQueryList) {
-  const tiles = Array.from(root.querySelectorAll<HTMLAnchorElement>('[data-piece]'), (link) => {
-    const images = Array.from(link.querySelectorAll<HTMLImageElement>('img'))
+  const wall = root.querySelector<HTMLElement>('.mosaic')!
+  const list = root.querySelector<HTMLElement>('.project-list')!
+  const compact = matchMedia(
+    '(max-width:730px), (max-width:960px) and (max-height:510px) and (pointer:coarse)',
+  )
+  const desktop = matchMedia('(min-width:940px) and (min-height:680px)')
+  const tiles = Array.from(wall.querySelectorAll<HTMLAnchorElement>('[data-piece]'), (link) => {
+    const [first, next] = link.querySelectorAll('img')
+    if (!first) throw Error('Missing preview')
     const labels: Record<string, string> = JSON.parse(link.dataset.labels!)
-    for (const image of images)
-      image.addEventListener('load', () => {
-        if (image === images[0]) link.classList.add('loaded')
-        schedule()
-      })
-    return { link, images, labels }
+    if (next && link.dataset.step) next.fetchPriority = 'low'
+    const { motion, beat, step, scroll, threshold } = link.dataset
+    return {
+      link,
+      first,
+      next,
+      labels,
+      motion,
+      beat: Number(beat),
+      step: Number(step),
+      scroll,
+      threshold: Number(threshold),
+      shifted: false,
+      top: 0,
+      width: 0,
+      height: 0,
+    }
   })
-  const nearby = new Set<Element>()
-  const visibility = new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries) {
-        if (entry.isIntersecting) nearby.add(entry.target)
-        else nearby.delete(entry.target)
-      }
+  let frame = 0,
+    glide = 0,
+    inset = 0,
+    nearby = false
+  const observer = new IntersectionObserver(
+    ([entry]) => {
+      nearby = !!entry?.isIntersecting
       schedule()
     },
     { rootMargin: '340px 0px' },
   )
-  for (const { link } of tiles) visibility.observe(link)
-  let frame = 0
   function schedule() {
-    if (!frame && nearby.size) frame = requestAnimationFrame(render)
+    if (!frame && nearby) frame = requestAnimationFrame(render)
+  }
+  function measure() {
+    if (root.hidden || root.inert) return
+    const height = innerHeight
+    const bounds = wall.getBoundingClientRect()
+    inset = parseFloat(getComputedStyle(root).paddingTop)
+    const nextGlide =
+      desktop.matches && !reduced.matches && bounds.height >= height * 0.74
+        ? Math.round(Math.min(267, Math.max(145, height * 1.43 - bounds.height - 95)))
+        : 0
+    for (const tile of tiles) {
+      const rect = tile.link.getBoundingClientRect()
+      tile.width = tile.link.offsetWidth
+      tile.height = tile.link.offsetHeight
+      tile.top = rect.top - bounds.top + (rect.height - tile.height) / 2
+    }
+    if (nextGlide !== glide) {
+      glide = nextGlide
+      root.style.setProperty('--glide', glide + 'px')
+      root.classList.toggle('coasting', glide > 0)
+    }
+    schedule()
   }
   function render() {
     frame = 0
-    if (root.inert || root.hidden) return
+    if (root.inert || root.hidden || !nearby) return
     const height = innerHeight
-    const atTop = scrollY <= 1
-    const views = tiles
-      .filter((t) => nearby.has(t.link))
-      .map((tile) => ({
-        ...tile,
-        rect: tile.link.getBoundingClientRect(),
-        travel: tile.images[0]!.offsetHeight - tile.link.offsetHeight,
-      }))
-    for (const { link, images, labels, rect, travel } of views) {
-      if (
-        !rect.width ||
-        rect.bottom < -100 ||
-        rect.top > height + (atTop ? 0 : Math.min(340, height * 0.46))
-      )
-        continue
-      const first = images[0]!,
-        next = images[1]
-      const progress = reduced.matches ? 1 : ease((0.7 * height - rect.top) / (0.51 * height))
-      const advance =
-        next && !reduced.matches && rect.top + rect.height / 2 < height * Number(link.dataset.step)
-      for (const image of images) {
-        if (image !== first && !advance) continue
-        const { large, width, src } = image.dataset
-        const target = large && rect.width * devicePixelRatio > Number(width) ? large : src!
-        if (!image.hasAttribute('src') || (target === large && image.getAttribute('src') !== large))
-          image.src = target
-      }
+    const entry = root.getBoundingClientRect().top
+    const start = entry + inset
+    if (scrollY <= 1 && start >= height) return
+    const margin = Math.min(340, height * 0.46)
+    const still = reduced.matches
+    const pass =
+      still || innerWidth <= 730
+        ? 0
+        : Math.max(0, Math.min(height, height - entry - root.offsetHeight)) * 0.13
+    const translate = pass ? '0 ' + pass.toFixed(1) + 'px' : ''
+    if (wall.style.translate !== translate) wall.style.translate = translate
+    for (const tile of tiles) {
+      const { link, first, next, width, top, motion, beat, step, scroll } = tile
+      if (!width) continue
+      const y = start + top // Keep advancing the sequence while the wall is sticky.
+      if (y > height + margin || y + tile.height + glide < -100) continue
+      const reveal = motion === 'reveal'
+      const failed = first.hasAttribute('src') && first.complete && !first.naturalWidth
+      if (!still || !reveal) load(first, width)
       let key = first.dataset.frame!
-      if (link.dataset.scroll) {
-        first.style.transform = 'translateY(' + (-Math.max(0, travel) * progress).toFixed(2) + 'px)'
-        if (progress >= Number(link.dataset.threshold)) key = link.dataset.scroll
+      if (scroll || motion === 'pan') {
+        const span = Math.min(0.71 * height, top * 0.96)
+        const progress = scroll
+          ? still
+            ? 1
+            : ease((span - y) / (Math.min(0.51 * height, span * 0.86) + glide * 0.53))
+          : still
+            ? 0
+            : ease(
+                (Math.min(0.65 * height, top) - y) /
+                  (Math.min(0.5 * height, top * 0.9) + glide * 0.46),
+              )
+        if (ready(first)) {
+          const travel = Math.max(
+            0,
+            (width * first.naturalHeight) / first.naturalWidth - tile.height,
+          )
+          first.style.transform = 'translateY(' + (-travel * progress).toFixed(2) + 'px)'
+        }
+        if (scroll && progress >= tile.threshold) key = scroll
+      } else if (next && reveal) {
+        load(next, width)
+        const progress = ready(next)
+          ? still || !ready(first)
+            ? 1
+            : ease((height * 0.68 - y) / (height * 0.59))
+          : 0
+        first.style.transform = 'translateY(' + (-100 * progress).toFixed(2) + '%)'
+        next.style.transform =
+          'translateY(' +
+          (81 * (1 - progress)).toFixed(2) +
+          '%) scale(' +
+          (0.59 + 0.41 * ease((progress - 0.12) / 0.88)).toFixed(4) +
+          ')'
+        if (progress >= 0.53) key = next.dataset.frame!
       } else if (next) {
-        const shifted = !!(advance && next.complete && next.naturalWidth)
-        link.classList.toggle('shifted', shifted)
+        const delay = compact.matches ? height * 0.042 : Math.min(74, height * 0.09)
+        const boundary =
+          glide && beat
+            ? entry + glide * beat
+            : Math.max(entry + delay, y + tile.height / 2 - height * step) + glide * 0.54
+        if (!still && boundary < margin) load(next, width)
+        const shifted = ready(next) && (failed || (!still && boundary < (tile.shifted ? 9 : -9)))
+        if (tile.shifted !== shifted) {
+          tile.shifted = shifted
+          link.classList.toggle('shifted', shifted)
+        }
         if (shifted) key = next.dataset.frame!
       }
       if (key !== link.dataset.current) {
         link.dataset.current = key
-        link.setAttribute('aria-label', labels[key]!)
+        link.setAttribute('aria-label', tile.labels[key]!)
       }
     }
   }
-  const observe = new ResizeObserver(schedule)
-
-  observe.observe(root)
-  for (const { link } of tiles) observe.observe(link)
+  function onPreview(event: Event) {
+    const image = event.target
+    if (!(image instanceof HTMLImageElement)) return
+    const tile = tiles.find((item) => item.first === image || item.next === image)
+    if (!tile) return
+    const { first, next, width, link, motion } = tile
+    if (event.type === 'error') {
+      if (image === first && next) load(next, width)
+      if (image === next && motion === 'reveal') load(first, width)
+    }
+    link.classList.toggle('loaded', ready(first) || !!(next && ready(next)))
+    schedule()
+  }
+  wall.addEventListener('load', onPreview, true)
+  wall.addEventListener('error', onPreview, true)
+  highlight(wall)
+  wall.hidden = false
+  list.hidden = true
+  measure()
+  observer.observe(root)
+  const resize = new ResizeObserver(measure)
+  resize.observe(wall)
   window.addEventListener('scroll', schedule, { passive: true })
-  window.addEventListener('resize', schedule)
-  root.addEventListener('focusin', schedule)
-  reduced.addEventListener('change', schedule)
-  schedule()
-  return schedule
+  window.addEventListener('resize', measure)
+  wall.addEventListener('focusin', schedule)
+  reduced.addEventListener('change', measure)
+  return measure
 }

@@ -24,6 +24,13 @@ export function gallery(
   const frames = new Map<string, HTMLElement>()
   function register(frame: HTMLElement) {
     const image = frame.querySelector('img')!
+    if (frame.dataset.screen) {
+      frame.classList.add('cropped')
+      const { left, top, width } = JSON.parse(frame.dataset.screen)
+      frame.style.setProperty('--screen-left', left + '%')
+      frame.style.setProperty('--screen-top', top + '%')
+      frame.style.setProperty('--screen-width', width + '%')
+    }
     if (frame.dataset.focus) frame.style.setProperty('--focus', frame.dataset.focus + '%')
     frame.style.setProperty(
       '--ratio',

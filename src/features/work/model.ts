@@ -6,7 +6,7 @@ export interface Frame {
   height: number
   alt: string
   focusY: number | undefined
-  note: string | undefined
+  screen: { left: number; top: number; width: number } | undefined
 }
 export interface Study {
   name: string
@@ -16,7 +16,13 @@ export interface Study {
   headline: string
   paragraphs: { text: string; result: boolean }[]
   stack: string
-  links: { href: string; label: string; logo: string }[]
+  links: {
+    href: string
+    label: string
+    logo: string
+    ios: string | undefined
+    android: string | undefined
+  }[]
   initial: string
   frames: Frame[]
   gallery: string[][]
@@ -29,12 +35,15 @@ export interface Mosaic {
   id: string
   entries: {
     id: string
+    order: number
+    motion?: 'reveal' | 'pan' | undefined
+    beat?: number | undefined
     first: string
     mobile: boolean
     scroll?: { next: string; threshold: number } | undefined
     step?: number | undefined
     full: Record<string, string>
     labels: Record<string, string>
-    previews: { id: string; previews: { src: string; width: number }[] }[]
+    previews: { id: string; device: Frame['device']; previews: { src: string; width: number }[] }[]
   }[]
 }

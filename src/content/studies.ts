@@ -20,7 +20,7 @@ export function studyContent(project: Project, locale: Locale) {
       alt: project.name + ' — ' + frame.alt[locale],
       device: frame.device,
       focusY: frame.focusY,
-      note: frame.demo ? (locale === 'uk' ? 'Демодані' : 'Demo data') : undefined,
+      screen: frame.screen,
       src: '/' + source.file,
       width,
       height,
@@ -58,6 +58,8 @@ export function studyContent(project: Project, locale: Locale) {
     links: project.links.map((link) => ({
       label: typeof link.label === 'string' ? link.label : link.label[locale],
       href: typeof link.href === 'string' ? link.href : link.href[locale],
+      ios: link.ios,
+      android: link.android,
       logo: '/' + link.logo,
     })),
     frames,

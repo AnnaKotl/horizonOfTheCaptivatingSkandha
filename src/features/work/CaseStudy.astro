@@ -88,25 +88,54 @@ const { study, locale, text } = Astro.props
       <p class="tools-used" lang="en">
         {study.stack}
       </p>
-      <div class="outlets">
-        {study.links.map((link) => (
-          <a href={link.href} target="_blank" rel="noopener noreferrer">
-            <img src={link.logo} alt="" width="36" height="27" />
-            {link.label}
-            <svg
-              width="17"
-              height="17"
-              viewBox="0 0 16 16"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.5"
-              aria-hidden="true"
-            >
-              <path d="M3 13 13 3M4 3h9v9" />
-            </svg>
-          </a>
-        ))}
-      </div>
+      {study.links.length > 0 && (
+        <div class="outlets">
+          {study.links.map((link) => {
+            const platforms = [
+              { label: link.label, href: link.href, logo: link.logo },
+              { label: 'App Store', href: link.ios },
+              { label: 'Google Play', href: link.android },
+            ]
+            return (
+              <div class:list={{ platforms: link.ios || link.android }}>
+                {platforms.map(
+                  ({ label, href, logo }) =>
+                    href && (
+                      <a
+                        href={href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={
+                          link.ios || link.android
+                            ? study.name +
+                              ' ' +
+                              link.label +
+                              ' · ' +
+                              (logo ? (locale === 'uk' ? 'Сайт' : 'Website') : label)
+                            : undefined
+                        }
+                      >
+                        {logo && <img src={logo} alt="" width="36" height="27" />}
+                        {label}
+                        <svg
+                          width="15"
+                          height="15"
+                          viewBox="0 0 16 16"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="1.5"
+                          aria-hidden="true"
+                        >
+                          <path d="M3 13 13 3M4 3h9v9" />
+                        </svg>
+                      </a>
+                    ),
+                )}
+              </div>
+            )
+          })}
+        </div>
+      )}
     </div>
   </div>
 </article>

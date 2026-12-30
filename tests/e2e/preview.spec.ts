@@ -1,13 +1,16 @@
 import { test, expect } from './local'
 import { copy, profile } from '../../src/content/profile'
-import { alternate, home, locales } from '../../src/domain/routes'
+import { alternate, casePath, home, locales } from '../../src/domain/routes'
 
 test('Pages serves the preview policies even for an unknown case', async ({ request }) => {
   for (const path of [
     '/',
     '/en/',
-    '/cases/caviar-berry/',
-    '/en/cases/caviar-berry/',
+    ...locales.flatMap((locale) =>
+      ['alpaca-expo', 'echocode', 'showroomer', 'bokko', 'caviar-berry', 'casa-natura'].map(
+        (slug) => casePath(locale, slug),
+      ),
+    ),
     '/cases/missing/',
     '/en/cases/missing/',
   ]) {

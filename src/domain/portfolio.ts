@@ -14,6 +14,9 @@ interface Project {
     first: string
     sequence: string[]
     mobile: boolean
+    motion?: 'reveal' | 'pan' | undefined
+    step?: number | undefined
+    beat?: number | undefined
     scroll?: { next: string } | undefined
   }[]
 }
@@ -96,8 +99,21 @@ export function checkProjects(
     )
       throw new Error(p.id + '.afterSelection: missing dedicated slot')
     for (const entry of p.entries) {
-      if (!entry.sequence.includes(entry.first))
+      if (entry.sequence[0] !== entry.first)
         throw new Error(p.id + '.entries: missing initial frame ' + entry.first)
+      const pair = entry.sequence.length === 2
+      if (
+        entry.motion === 'reveal'
+          ? !pair || entry.step !== undefined
+          : pair !== (entry.step !== undefined)
+      )
+        throw new Error(p.id + '.entries: invalid sequence timing')
+      if (
+        (entry.motion === 'pan' && pair) ||
+        (entry.beat && !entry.step) ||
+        (entry.scroll && entry.motion)
+      )
+        throw new Error(p.id + '.entries: conflicting motion')
       if (entry.scroll) {
         if (entry.sequence.length !== 1 || entry.first === entry.scroll.next)
           throw new Error(p.id + '.entries: invalid scroll')

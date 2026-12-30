@@ -98,6 +98,8 @@ for (const [label, mutate, expected] of [
     (p) => (store(p).entries[0].scroll.next = 'unknown'),
     /gallery: unknown/,
   ],
+  ['missing slide timing', (p) => delete store(p).entries[1].step, /invalid sequence timing/],
+  ['conflicting motion', (p) => (store(p).entries[0].motion = 'pan'), /conflicting motion/],
   ['invalid scroll boundary', (p) => (store(p).entries[0].scroll.threshold = 1), /threshold/],
   ['missing gallery frame', (p) => (store(p).gallery[0] = ['missing']), /gallery: missing/],
   ['orphan frame', (p) => store(p).gallery.splice(2, 1), /unused frame/],

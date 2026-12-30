@@ -6,7 +6,12 @@ interface Props {
 const { frame } = Astro.props
 ---
 
-<div class:list={['screen-frame', frame.device]} data-shot={frame.id} data-focus={frame.focusY}>
+<div
+  class:list={['screen-frame', frame.device]}
+  data-shot={frame.id}
+  data-focus={frame.focusY}
+  data-screen={frame.screen && JSON.stringify(frame.screen)}
+>
   <div class="casing">
     <img
       src={frame.src}
@@ -65,10 +70,5 @@ const { frame } = Astro.props
       <path stroke="#dedfe1" stroke-width="2" d="M236 69h128" />
       <path fill={'url(#' + frame.id + '-chin)'} d="M0 0H600V10Q600 18 592 18H8Q0 18 0 10Z" />
     </svg>
-  )}
-  {frame.note && (
-    <span class="demo-note" aria-hidden="true">
-      {frame.note}
-    </span>
   )}
 </div>

@@ -9,7 +9,7 @@ for (const locale of locales) {
     test.use({ javaScriptEnabled: false })
     test('case and every screenshot have ordinary links', async ({ page }) => {
       await page.goto(home(locale) + '#work')
-      await page.locator(tile + 'hero').click()
+      await page.locator('.project-list a[href="' + path + '"]').click()
       await expect(page).toHaveURL(path)
       await expect(page.locator('h1')).toHaveText('Caviar Berry')
       await expect(page.locator('.outcome')).toContainText(
@@ -34,6 +34,7 @@ for (const locale of locales) {
       await page.evaluate(() => document.fonts.ready)
       const source = page.locator(tile + 'opening')
       await expect(source).toHaveClass(/loaded/)
+      await source.focus()
       const y = await source.evaluate((el) => el.getBoundingClientRect().top)
       const title = await page.title()
       const requests: string[] = []
@@ -51,6 +52,7 @@ for (const locale of locales) {
       await page.keyboard.press('ArrowRight')
       await expect(page.locator(active)).toHaveAttribute('data-shot', 'berry-office')
       await expect(page.locator(active + ' img')).toHaveAttribute('alt', /демоданими|demo data/)
+      await expect(page.locator('.study-media')).not.toContainText(/Демодані|Demo data/i)
       expect(await page.evaluate(() => history.length)).toBe(length)
       await page.goBack()
       await expect(source).toBeFocused()
@@ -83,29 +85,29 @@ for (const locale of locales) {
     },
   )
 }
-test('both answers restore focus to their own link', async ({ page }) => {
+test('all answers restore focus to their own link', async ({ page }) => {
   await page.goto('/#about')
   const links = page.locator('#about [data-study]')
-  await expect(links).toHaveCount(2)
+  await expect(links).toHaveCount(4)
   for (const link of await links.all()) {
     await link.click()
     await expect(page.locator('#case-name')).toBeFocused()
     await expect(page.locator('.case-back')).toHaveText('Підхід')
-    await expect(page.locator(active)).toHaveAttribute('data-shot', 'hero')
+    await expect(page.locator(active)).toHaveAttribute('data-shot', /^(hero|echo-tab|home)$/)
     await page.locator('.case-back').click()
     await expect(link).toBeFocused()
     await expect(link).toBeInViewport()
   }
 })
-test('mobile loads one preview and opens the matching frame', async ({ page }) => {
+test('mobile loads one Caviar Berry preview and opens the matching frame', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.emulateMedia({ reducedMotion: 'reduce' })
   const images: string[] = []
   page.on('request', (r) => {
-    if (r.url().includes('/preview-')) images.push(r.url())
+    if (r.url().includes('/caviar-berry/preview-')) images.push(r.url())
   })
   await page.goto('/#work')
-  await expect(page.locator('[data-piece]:visible')).toHaveCount(1)
+  await expect(page.locator('[data-piece]:visible')).toHaveCount(6)
   const link = page.locator(tile + 'hero')
   await expect(link).toHaveClass(/loaded/)
   await expect(link).toHaveAttribute('data-current', 'shop-tab')
@@ -212,7 +214,7 @@ test('only the frame visible in the scrolling strip opens', async ({ page }) => 
   await expect(page.locator(active)).toHaveAttribute('data-shot', 'hero')
   await page.keyboard.press('Escape')
   await expect(wide).toBeFocused()
-  await page.evaluate(() => scrollBy(0, 260))
+  await page.evaluate(() => scrollBy(0, 440))
   await expect(wide).toHaveAttribute('data-current', 'shop-tab')
   await page.keyboard.press('Enter')
   await expect(page.locator(active)).toHaveAttribute('data-shot', 'shop-tab')

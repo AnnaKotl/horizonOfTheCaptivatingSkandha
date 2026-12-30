@@ -14,7 +14,9 @@ const externalLinks = new Set(
     ...profile.channels.filter((c) => c.placement === 'direct'),
     ...portfolio.personal,
     ...studies.flatMap((s) => s.links),
-  ].flatMap(({ href }) => (typeof href === 'string' ? [href] : Object.values(href))),
+  ].flatMap(({ href, ios, android }) =>
+    [...(typeof href === 'string' ? [href] : Object.values(href)), ios, android].filter(Boolean),
+  ),
 )
 const index = (url) => url.slice(1) + 'index.html'
 const pages = new Map(
@@ -80,10 +82,23 @@ for (const path of files) {
     if (pages.has(path)) {
       const { locale, study } = pages.get(path)
       assert(data.includes('<html lang="' + locale + '">'))
+      if (!study) {
+        const ids = [...data.matchAll(/<a\b[^>]*?\bid="([^"]+)"[^>]*?\bdata-piece=/g)].map(
+          ([, id]) => id,
+        )
+        const expected = studies.flatMap((project) =>
+          project.entries.map((e) => project.id + '-' + e.id),
+        )
+        assert.deepEqual(
+          ids.sort(),
+          expected.sort(),
+          'Mosaic layout must cover every ready entry once',
+        )
+      }
       for (const value of study
         ? [
             study.name,
-            study.role,
+            study.role.replaceAll('&', '&amp;'),
             'data-case="' + study.slug + '"',
             'href="' + home(locale) + '#work"',
             casePath(locale === 'uk' ? 'en' : 'uk', study.slug),

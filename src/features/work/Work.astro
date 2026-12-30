@@ -7,8 +7,16 @@ interface Props {
   projects: { name: string; headline: string; credit: string; study: Mosaic | undefined }[]
 }
 const { heading, projects } = Astro.props
-const ordered = [...projects].sort((a, b) => Number(!!b.study) - Number(!!a.study))
-const studies = projects.flatMap((p) => (p.study ? [p.study] : []))
+const tiles = new Map(
+  projects.flatMap(({ study }) =>
+    study ? study.entries.map((entry) => [entry.order, { study, entry }] as const) : [],
+  ),
+)
+// Each numbered slot belongs to the editorial grid, independent of the project slug.
+const bands = [
+  [[0, 1], [2], [3], [4, 5], [6], [7, 8]],
+  [[9, 10], [11], [12, 13], [14], [15, 16], [17, 18]],
+]
 ---
 
 <section id="work" aria-labelledby="work-title" tabindex="-1">
@@ -16,44 +24,72 @@ const studies = projects.flatMap((p) => (p.study ? [p.study] : []))
     <h2 id="work-title" class="sr-only">
       {heading}
     </h2>
-    {studies.map((study) => (
-      <div class="mosaic" aria-label={study.name} role="group">
-        {study.entries.map((entry) => (
-          <a
-            href={study.href}
-            id={entry.id}
-            data-study={study.slug}
-            data-piece={study.id}
-            data-current={entry.first}
-            data-labels={JSON.stringify(entry.labels)}
-            data-full={JSON.stringify(entry.full)}
-            data-scroll={entry.scroll?.next}
-            data-threshold={entry.scroll?.threshold}
-            data-step={entry.step}
-            class:list={['tile', { 'desktop-only': !entry.mobile, tall: !!entry.scroll }]}
-            aria-label={entry.labels[entry.first]}
-          >
-            <span class="film">
-              {entry.previews.map((frame) => (
-                <img
-                  data-src={frame.previews[0]!.src}
-                  data-large={frame.previews[1]?.src}
-                  data-width={frame.previews[0]!.width}
-                  data-frame={frame.id}
-                  alt=""
-                  decoding="async"
-                />
-              ))}
-            </span>
-            <span class="tile-label">{entry.labels[entry.first]}</span>
-          </a>
-        ))}
-      </div>
-    ))}
+    <div class="mosaic" hidden>
+      {bands.map((groups) => (
+        <div class="band">
+          {groups.map((slots) => (
+            <div class="cluster" data-slot={slots[0]}>
+              {slots.map((slot) => {
+                const item = tiles.get(slot)
+                if (!item) return null
+                const { entry, study } = item
+                return (
+                  <a
+                    href={study.href}
+                    id={entry.id}
+                    data-study={study.slug}
+                    data-piece={study.id}
+                    data-current={entry.first}
+                    data-labels={JSON.stringify(entry.labels)}
+                    data-full={JSON.stringify(entry.full)}
+                    data-scroll={entry.scroll?.next}
+                    data-threshold={entry.scroll?.threshold}
+                    data-step={entry.step}
+                    data-beat={entry.beat}
+                    data-motion={entry.motion}
+                    class:list={[
+                      'tile',
+                      {
+                        'desktop-only': !entry.mobile,
+                        tall: !!entry.scroll,
+                        handset: entry.previews[0]!.device === 'phone',
+                      },
+                    ]}
+                    aria-label={entry.labels[entry.first]}
+                  >
+                    <span class="film">
+                      {entry.previews.map((frame) => (
+                        <img
+                          data-src={frame.previews[0]!.src}
+                          data-large={frame.previews[1]?.src}
+                          data-width={frame.previews[0]!.width}
+                          data-frame={frame.id}
+                          alt=""
+                          decoding="async"
+                        />
+                      ))}
+                    </span>
+                    <span class="tile-label">{study.name}</span>
+                  </a>
+                )
+              })}
+            </div>
+          ))}
+        </div>
+      ))}
+    </div>
     <ul class="project-list">
-      {ordered.map(({ name, credit, headline }) => (
+      {projects.map(({ name, credit, headline, study }) => (
         <li>
-          <h3>{name}</h3>
+          <h3>
+            {study ? (
+              <a href={study.href} class="underline underline-offset-4">
+                {name}
+              </a>
+            ) : (
+              name
+            )}
+          </h3>
           <p>{headline}</p>
           <span lang="en">{credit}</span>
         </li>

@@ -15,8 +15,38 @@
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
 
+/cases/alpaca-expo/
+  Cache-Control: no-cache
+
+/en/cases/alpaca-expo/
+  Cache-Control: no-cache
+
+/cases/echocode/
+  Cache-Control: no-cache
+
+/en/cases/echocode/
+  Cache-Control: no-cache
+
+/cases/showroomer/
+  Cache-Control: no-cache
+
+/en/cases/showroomer/
+  Cache-Control: no-cache
+
+/cases/bokko/
+  Cache-Control: no-cache
+
+/en/cases/bokko/
+  Cache-Control: no-cache
+
 /cases/caviar-berry/
   Cache-Control: no-cache
 
 /en/cases/caviar-berry/
+  Cache-Control: no-cache
+
+/cases/casa-natura/
+  Cache-Control: no-cache
+
+/en/cases/casa-natura/
   Cache-Control: no-cache

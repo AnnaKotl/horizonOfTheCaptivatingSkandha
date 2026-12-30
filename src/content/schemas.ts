@@ -69,9 +69,11 @@ export const caseSchema = approved.extend({
         order: z.int().nonnegative(),
         first: id,
         scroll: z.strictObject({ next: id, threshold: z.number().gt(0).lt(1) }).optional(),
+        motion: z.enum(['reveal', 'pan']).optional(),
+        beat: z.number().gt(0).lt(1).optional(),
         step: z.number().min(0).max(1).optional(),
         mobile: z.boolean(),
-        sequence: z.array(id).min(1),
+        sequence: z.array(id).min(1).max(2),
       }),
     )
     .min(1),

@@ -83,8 +83,10 @@ export function fadeIndex(index: HTMLElement, source: HTMLElement, y: number) {
     tile,
     direction: tile.getBoundingClientRect().left < innerWidth / 2 ? -1 : 1,
   }))
+  const wall = index.querySelector<HTMLElement>('.mosaic')!
+  const pinned = wall.offsetTop - parseFloat(getComputedStyle(index).paddingTop)
   index.inert = true
-  index.style.top = y + 'px'
+  index.style.top = y + Math.max(0, pinned) + 'px'
   index.classList.add('leaving')
   const timing = { duration: 340, easing: 'cubic-bezier(.32,.08,.32,1)', fill: 'forwards' } as const
   const fade = [{ opacity: 1 }, { opacity: 0 }]
@@ -99,17 +101,17 @@ export function fadeIndex(index: HTMLElement, source: HTMLElement, y: number) {
           timing,
         ),
   )
-  const list = index.querySelector('.project-list')!.animate(fade, timing)
+  const last =
+    animations.find((a) => a.effect?.getTiming().duration === timing.duration) ?? animations[0]!
   function end() {
-    list.onfinish = null
-    list.cancel()
+    last.onfinish = null
     for (const animation of animations) animation.cancel()
     index.hidden = true
     index.inert = false
     index.classList.remove('leaving')
     index.style.removeProperty('top')
   }
-  list.onfinish = end
+  last.onfinish = end
   return end
 }
 

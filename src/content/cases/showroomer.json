@@ -2,6 +2,7 @@
   "id": "showroomer",
   "slug": "showroomer",
   "approved": true,
+  "ready": true,
   "checkedOn": "2026-12-30",
   "name": "Showroomer",
   "role": "Backend Engineer",
@@ -42,7 +43,9 @@
       "mobile": true,
       "first": "intro1",
       "sequence": ["intro1", "intro2"],
-      "order": 7
+      "order": 7,
+      "step": 0.205,
+      "beat": 0.5
     },
     {
       "id": "entry-intro3",

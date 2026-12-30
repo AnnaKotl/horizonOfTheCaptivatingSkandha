@@ -6,6 +6,8 @@ import { fetchStudy, selectFrame, unfold, fadeIndex, fold } from '../features/wo
 interface Origin {
   id: string
   top: number
+  workOffset: number
+  height: number
   width: number
   about: boolean
 }
@@ -67,7 +69,14 @@ export function studies(header: HTMLElement, reduced: MediaQueryList, stop: () =
     endExit = undefined
     visit = entry
     article = node
-    const save = () => history.replaceState({ ...history.state, study: entry }, '')
+    function save() {
+      try {
+        history.replaceState({ ...history.state, study: entry }, '')
+      } catch (error) {
+        // WebKit can rate-limit history writes during rapid gallery input.
+        if (!(error instanceof DOMException && error.name === 'SecurityError')) throw error
+      }
+    }
     node.classList.toggle('from-right', entry.right)
     const back = node.querySelector<HTMLAnchorElement>('.case-back')!
     if (entry.origin?.about) {
@@ -76,12 +85,15 @@ export function studies(header: HTMLElement, reduced: MediaQueryList, stop: () =
     }
     language.href = casePath(alternate(locale), entry.slug)
     album = gallery(node, reduced, entry.selection, save)
-    save()
+    if (direct && transferred.visit) save()
   }
   function restore(origin: Origin) {
     let source = document.getElementById(origin.id)
     if (source && !source.offsetWidth)
-      source = source.closest('.mosaic')?.querySelector<HTMLElement>('a:not(.desktop-only)') ?? null
+      source =
+        index?.querySelector<HTMLElement>(
+          '[data-piece="' + source.dataset.piece + '"]:not(.desktop-only)',
+        ) ?? null
     if (!source) return
     const target =
       innerWidth === origin.width
@@ -89,7 +101,10 @@ export function studies(header: HTMLElement, reduced: MediaQueryList, stop: () =
         : Math.max(85, (innerHeight - source.offsetHeight) / 2)
     const rect = source.getBoundingClientRect()
     window.scrollBy({
-      top: rect.top + (rect.height - source.offsetHeight) / 2 - target,
+      top:
+        !origin.about && innerWidth === origin.width && innerHeight === origin.height
+          ? work!.getBoundingClientRect().top + origin.workOffset
+          : rect.top + (rect.height - source.offsetHeight) / 2 - target,
       behavior: 'instant',
     })
     source.focus({ preventScroll: true })
@@ -123,6 +138,7 @@ export function studies(header: HTMLElement, reduced: MediaQueryList, stop: () =
     const initial = visibleFrame(link)
     const bounds = link.getBoundingClientRect()
     const top = bounds.top + (bounds.height - link.offsetHeight) / 2
+    const workOffset = -work.getBoundingClientRect().top
     const about = !!link.closest('#about')
     work.setAttribute('aria-busy', 'true')
     try {
@@ -130,6 +146,7 @@ export function studies(header: HTMLElement, reduced: MediaQueryList, stop: () =
       const src = key && link.dataset.full ? JSON.parse(link.dataset.full)[key] : undefined
       const preload = src ? new Image() : null
       if (preload) {
+        preload.fetchPriority = 'high'
         preload.src = src
         pending.signal.addEventListener('abort', () => preload.removeAttribute('src'), {
           once: true,
@@ -146,7 +163,14 @@ export function studies(header: HTMLElement, reduced: MediaQueryList, stop: () =
       await image.decode()
       if (pending.signal.aborted) return
       const rect = link.getBoundingClientRect()
-      const origin = existing?.origin ?? { id: link.id, top, width: innerWidth, about }
+      const origin = existing?.origin ?? {
+        id: link.id,
+        top,
+        width: innerWidth,
+        height: innerHeight,
+        workOffset,
+        about,
+      }
       const entry: Visit = {
         slug,
         selection,
