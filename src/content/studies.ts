@@ -1,32 +1,20 @@
 import { fillValues, galleryOrder } from '../domain/portfolio'
 import { casePath, type Locale } from '../domain/routes'
 import type { Portfolio } from './schemas'
-import manifest from './resources.json'
+import { frameImage } from './images'
 
 type Project = Portfolio['cases'][number]
-function size(path: string) {
-  const file = manifest.files[path as keyof typeof manifest.files]
-  if (!file || !('width' in file)) throw Error('Missing image dimensions: ' + path)
-  return file
-}
 
 export function studyContent(project: Project, locale: Locale) {
   const facts = Object.fromEntries(project.metrics.flatMap((m) => Object.entries(m.values)))
   const frames = project.frames.map((frame) => {
-    const source = 'shared' in frame.sources ? frame.sources.shared : frame.sources[locale]
-    const { width, height } = size(source.file)
+    const image = frameImage(frame, locale)
     return {
-      id: frame.id,
-      alt: project.name + ' — ' + frame.alt[locale],
+      ...image,
+      alt: project.name + ' — ' + image.alt,
       device: frame.device,
       focusY: frame.focusY,
       screen: frame.screen,
-      src: '/' + source.file,
-      width,
-      height,
-      previews: (source.previews ?? [])
-        .map((file) => ({ src: '/' + file, width: size(file).width }))
-        .sort((a, b) => a.width - b.width),
     }
   })
   const find = (id: string) => frames.find((f) => f.id === id)!

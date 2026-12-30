@@ -1,31 +1,65 @@
 ---
+import Interest from './Interest.astro'
+import Scene from './Scene.astro'
+import type { ComponentProps } from 'astro/types'
+import './personal.css'
 interface Props {
   heading: string
-  projects: { name: string; href: string; description: string }[]
+  label: string
+  hint: string
+  interests: { icon: string; name: string }[]
+  projects: {
+    id: string
+    name: string
+    href: string
+    description: string
+    scenes: ComponentProps<typeof Scene>['frames'][]
+  }[]
 }
-const { heading, projects } = Astro.props
+const { heading, projects, label, hint, interests } = Astro.props
 ---
 
-<section
-  id="personal"
-  class="chapter grid min-h-svh items-center bg-ink text-paper"
-  aria-labelledby="personal-title"
-  tabindex="-1"
->
-  <div class="min-w-0 w-full">
+<section id="personal" aria-labelledby="personal-title" tabindex="-1">
+  <canvas aria-hidden="true"></canvas>
+  <div class="personal-copy">
     <h2 id="personal-title">{heading}</h2>
-    {projects.map(({ name, href, description }) => (
-      <article class="grid gap-3 border-t border-white/20 py-8 md:grid-cols-[34%_1fr]">
-        <h3>
-          <a
-            class="font-display text-3xl font-medium tracking-tight underline decoration-white/40 decoration-1 underline-offset-8 hover:text-ice focus-visible:text-ice"
-            href={href}
-          >
+    <span id="browse-demo" hidden>
+      {hint}
+    </span>
+    <div class="personal-grid">
+      {projects.map(({ id, name, href, description, scenes }) => (
+        <article data-project={id}>
+          <h3 id={'project-' + id} lang="en">
             {name}
+          </h3>
+          <p>{description}</p>
+          <a
+            class="demo"
+            aria-labelledby={'project-' + id}
+            href={href}
+            target="_blank"
+            rel="noreferrer"
+          >
+            <Scene frames={scenes[0]!} first />
+            {scenes.slice(1).map((frames) => (
+              <template>
+                <Scene frames={frames} />
+              </template>
+            ))}
           </a>
-        </h3>
-        <p class="max-w-[50ch] text-[#c7cbcf]">{description}</p>
-      </article>
-    ))}
+          <span role="status" class="sr-only"></span>
+        </article>
+      ))}
+    </div>
+  </div>
+  <div class="pastimes" role="group" aria-label={label} tabindex="0">
+    <ul>
+      {interests.map(({ icon, name }) => (
+        <li>
+          <Interest icon={icon} />
+          {name}
+        </li>
+      ))}
+    </ul>
   </div>
 </section>

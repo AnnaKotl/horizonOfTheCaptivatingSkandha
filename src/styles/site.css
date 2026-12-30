@@ -86,9 +86,6 @@ body {
 .chapter a:focus-visible {
   outline-color: var(--accent);
 }
-#personal a:focus-visible {
-  outline-color: var(--ice);
-}
 @media (width < 670px) {
   .chapter {
     padding-inline: max(5.5vw, env(safe-area-inset-left), env(safe-area-inset-right));

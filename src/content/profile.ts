@@ -35,6 +35,7 @@ interface Copy {
   how: string
   tech: string
   interests: string
+  browseDemo: string
   technologies: string
   close: string
   previous: string
@@ -72,6 +73,8 @@ export const copy = {
     how: 'Як я працюю',
     tech: 'Мій техстек',
     interests: 'Захоплення',
+    browseDemo:
+      'Гортайте зображення стрілками ліворуч і праворуч або свайпом. Enter відкриває проєкт.',
     technologies: 'Технології',
     close: 'Закрити',
     previous: 'Попередній кадр',
@@ -118,6 +121,8 @@ export const copy = {
     how: 'How I work',
     tech: 'My tech stack',
     interests: 'Interests',
+    browseDemo:
+      'Use the left and right arrow keys or swipe to browse images. Press Enter to open the project.',
     technologies: 'Technologies',
     close: 'Close',
     previous: 'Previous image',

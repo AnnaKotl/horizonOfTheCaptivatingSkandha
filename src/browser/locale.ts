@@ -1,29 +1,30 @@
+import type { PersonalPosition } from '../features/personal/personal'
 import type { CareerPosition } from '../features/career/stack'
 import type { Reading } from '../features/approach/steps'
 const key = 'relief:locale-position'
 
+interface SectionState {
+  reading?: Reading | undefined
+  career?: CareerPosition | undefined
+  personal?: PersonalPosition | undefined
+}
 export function rememberLocale(
   link: HTMLAnchorElement,
   target: HTMLElement,
   offset: number,
-  reading?: Reading,
-  career?: CareerPosition,
+  state: SectionState,
 ) {
   link.hash = target.id === 'top' && offset < 1 ? '' : target.id
   try {
     sessionStorage.setItem(
       key,
-      JSON.stringify({ url: link.href, offset, reading, career, time: Date.now() }),
+      JSON.stringify({ url: link.href, offset, ...state, time: Date.now() }),
     )
   } catch {
     // The fragment still reaches the section when storage is unavailable.
   }
 }
-export function localePosition(target: HTMLElement | undefined): {
-  offset: number
-  reading?: Reading
-  career?: CareerPosition
-} {
+export function localePosition(target: HTMLElement | undefined): SectionState & { offset: number } {
   try {
     const raw = sessionStorage.getItem(key)
     sessionStorage.removeItem(key)
@@ -38,6 +39,7 @@ export function localePosition(target: HTMLElement | undefined): {
           offset: Math.max(0, position.offset),
           reading: position.reading,
           career: position.career,
+          personal: position.personal,
         }
     }
   } catch {

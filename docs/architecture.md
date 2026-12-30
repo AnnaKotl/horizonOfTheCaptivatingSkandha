@@ -24,7 +24,7 @@
 
 | Шлях | Єдина відповідальність |
 | --- | --- |
-| `src/content/`, `src/content.config.ts` | [Дані й перевірка посилань](modules/content.md), українська та англійська версії |
+| `src/content/`, `src/content.config.ts` | [Дані й перевірка посилань](modules/content.md), українська та англійська версії. [Спільний вибір зображень](../src/content/images.ts) за мовою та розміром для кейсів і власних проєктів |
 | `src/domain/` | Правила без DOM, Astro й Cloudflare. Ідентифікатори, локалі, маршрут, валідація, типи дозволених подій |
 | `src/pages/`, `src/layouts/` | Статичні маршрути, сторінка 404, каркас, skip-link, заголовки, [метадані](modules/discovery.md) |
 | `src/features/{hero,work,approach,contact,career,personal}/` | Секція, її локальна поведінка і власні стилі. [Кейси](modules/cases.md) мають один шаблон для сторінки та секції |

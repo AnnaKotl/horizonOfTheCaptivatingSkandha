@@ -221,7 +221,7 @@ function validateText(id: string, parts: LocalText[], values: Record<string, str
 interface Content {
   copy: Record<Locale, Record<string, string>>
   topics: { id: string }[]
-  personal: { id: string; frames: { id: string }[] }[]
+  personal: { id: string; scenes: string[][]; frames: { id: string }[] }[]
   cases: { id: string; name: string; metrics: Metric[]; paragraphs: { text: LocalText }[] }[]
   approach: {
     id: string
@@ -242,11 +242,15 @@ export function checkText(data: Content) {
     [...data.personal, ...data.cases].map((p) => p.id),
     'projects.id',
   )
-  for (const item of data.personal)
-    unique(
+  for (const item of data.personal) {
+    const frames = unique(
       item.frames.map((f) => f.id),
       item.id + '.frames',
     )
+    const slides = unique(item.scenes.flat(), item.id + '.scenes')
+    if (frames.size !== slides.size || [...slides].some((id) => !frames.has(id)))
+      throw new Error(item.id + '.scenes: expected each frame once')
+  }
   for (const p of data.cases) {
     const names = unique(
       p.metrics.flatMap((m) => Object.keys(m.values)),

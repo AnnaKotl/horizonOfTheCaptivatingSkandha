@@ -1,0 +1,22 @@
+---
+interface Props {
+  frames: { id: string; src: string; alt: string; width: number; height: number }[]
+  first?: boolean
+}
+const { frames, first } = Astro.props
+---
+
+<span data-scene={frames[0]!.id} class:list={['demo-scene', { 'demo-pair': frames.length > 1 }]}>
+  {frames.map(({ src, width, height, alt }) => (
+    <img
+      src={first ? src : undefined}
+      data-src={first ? undefined : src}
+      {width}
+      {height}
+      {alt}
+      decoding="async"
+      loading={first ? 'lazy' : undefined}
+      draggable="false"
+    />
+  ))}
+</span>

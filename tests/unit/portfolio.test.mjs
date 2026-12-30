@@ -37,7 +37,13 @@ test('the current gallery covers every desktop and mobile entry and all four dev
     ['caviar-berry', 'echocode', 'bokko', 'caviar-berry', undefined],
   )
   assert.equal(catalogue.career.length, 6)
-  assert.equal(catalogue.personal.length, 2)
+  assert.deepEqual(
+    catalogue.personal.map((project) => project.scenes),
+    [
+      [['flight'], ['gate'], ['plan'], ['goggles']],
+      [['library'], ['desktop', 'phone'], ['admin']],
+    ],
+  )
 })
 
 test('the visible alternative replaces its default and the demo follows the selected image', () => {
@@ -125,6 +131,9 @@ for (const [label, mutate, expected] of [
   ['missing PDF', (p) => delete p.profile.cv.en, /profile.cv.en/],
   ['missing translation variant', (p) => delete store(p).frames[0].sources.en, /sources/],
   ['missing preview', (p) => delete store(p).frames[0].sources.uk.previews, /preview/],
+  ['unknown demo frame', (p) => (p.personal[0].scenes[0][0] = 'invalid'), /uptilt.scenes/],
+  ['unused demo frame', (p) => p.personal[1].scenes.pop(), /buildarium.scenes/],
+  ['duplicate demo frame', (p) => p.personal[1].scenes.push(['phone']), /buildarium.scenes/],
   ['duplicate topic', (p) => (p.topics[1].id = p.topics[0].id), /topics.id/],
 ]) {
   test('rejects ' + label, () => {

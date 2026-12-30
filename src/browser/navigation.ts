@@ -1,3 +1,4 @@
+import { personal } from '../features/personal/personal'
 import { career } from '../features/career/career'
 import { approach } from '../features/approach/approach'
 import { studies } from './studies'
@@ -20,6 +21,8 @@ export function navigation(header: HTMLElement, reduced: MediaQueryList) {
   const aboutIndex = about ? targets.indexOf(about) : -1
   const interview = about ? approach(about, reduced) : undefined
   const position = localePosition(pinned)
+  const projects = document.getElementById('personal')
+  const projectState = projects ? personal(projects, reduced, position.personal) : undefined
   let offset = position.offset
   if (pinned === about && position.reading) interview?.restore(position.reading)
   const experience = document.getElementById('career')
@@ -103,13 +106,11 @@ export function navigation(header: HTMLElement, reduced: MediaQueryList) {
               positions.findLastIndex((top) => top <= scrollY + 1),
             )
       const target = targets[index]!
-      rememberLocale(
-        language,
-        target,
-        scrollY - positions[index]!,
-        target === about ? interview?.reading() : undefined,
-        target === experience ? path?.reading() : undefined,
-      )
+      rememberLocale(language, target, scrollY - positions[index]!, {
+        reading: target === about ? interview?.reading() : undefined,
+        career: target === experience ? path?.reading() : undefined,
+        personal: target === projects ? projectState?.() : undefined,
+      })
       return
     }
     if (!link.getAttribute('href')?.startsWith('#')) return
@@ -161,7 +162,9 @@ export function navigation(header: HTMLElement, reduced: MediaQueryList) {
   })
   if (!document.getElementById('top')) return
   reduced.addEventListener('change', () => {
+    const keepProjects = pinned === projects && !offset
     stop()
+    if (keepProjects && projects) pinned = projects
     measure()
   })
   window.addEventListener('scroll', schedule, { passive: true })

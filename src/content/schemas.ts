@@ -112,6 +112,7 @@ const personal = approved.extend({
   href,
   description: translation,
   stage: id,
+  scenes: z.array(z.array(id).min(1).max(2)).min(1),
   frames: z.array(frame).min(1),
 })
 const contact = z.strictObject({

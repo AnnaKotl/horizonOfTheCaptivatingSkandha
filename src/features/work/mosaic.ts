@@ -206,7 +206,8 @@ export function mosaic(root: HTMLElement, reduced: MediaQueryList) {
   list.hidden = true
   measure()
   observer.observe(root)
-  const resize = new ResizeObserver(measure)
+  // Changing glide can resize an observed ancestor in WebKit.
+  const resize = new ResizeObserver(() => requestAnimationFrame(measure))
   resize.observe(wall)
   window.addEventListener('scroll', schedule, { passive: true })
   window.addEventListener('resize', measure)

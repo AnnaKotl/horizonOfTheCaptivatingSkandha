@@ -2,6 +2,7 @@ import { answerParts } from '../domain/portfolio'
 import type { Locale } from '../domain/routes'
 import { parsePortfolio, readPortfolio } from './catalogue'
 import { studyContent } from './studies'
+import { frameImage } from './images'
 import { period } from './period'
 import { copy, profile } from './profile'
 
@@ -56,7 +57,16 @@ export function homeContent(locale: Locale) {
       href,
     })),
   }))
-  const independent = personal.map(({ name, href, description }) => ({
+  const independent = personal.map(({ id, name, href, description, frames, scenes }) => ({
+    id,
+    scenes: scenes.map((keys) =>
+      keys.map((key) =>
+        frameImage(
+          frames.find((f) => f.id === key)!,
+          locale,
+        ),
+      ),
+    ),
     name,
     href: typeof href === 'string' ? href : href[locale],
     description: description[locale],
@@ -70,6 +80,7 @@ export function homeContent(locale: Locale) {
     stages,
     groups,
     independent,
+    interests: skills.interests.map(({ name, icon }) => ({ name: name[locale], icon })),
     channels: profile.channels.filter((item) => item.placement === 'direct'),
   }
 }
