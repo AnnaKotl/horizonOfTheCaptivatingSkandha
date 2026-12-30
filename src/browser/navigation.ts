@@ -1,3 +1,4 @@
+import { career } from '../features/career/career'
 import { approach } from '../features/approach/approach'
 import { studies } from './studies'
 import { home, type Locale } from '../domain/routes'
@@ -21,6 +22,9 @@ export function navigation(header: HTMLElement, reduced: MediaQueryList) {
   const position = localePosition(pinned)
   let offset = position.offset
   if (pinned === about && position.reading) interview?.restore(position.reading)
+  const experience = document.getElementById('career')
+  const careerIndex = experience ? targets.indexOf(experience) : -1
+  const path = experience ? career(experience, reduced, position.career) : undefined
   let aboutHeight = 0
   let positions: number[] = []
   let current = ''
@@ -40,6 +44,7 @@ export function navigation(header: HTMLElement, reduced: MediaQueryList) {
     const travel = Math.max(0, h - 192 - start)
     const railY = start + (reduced.matches ? 0 : travel * Math.min(1, Math.max(0, y) / limit))
     interview?.update(y - positions[aboutIndex]!, h, aboutHeight)
+    path?.update(y - positions[careerIndex]!)
     header.toggleAttribute('data-compact', y > 24)
     if (rail.style.getPropertyValue('--rail-y') !== railY + 'px')
       rail.style.setProperty('--rail-y', railY + 'px')
@@ -55,6 +60,7 @@ export function navigation(header: HTMLElement, reduced: MediaQueryList) {
   }
   function measure() {
     interview?.measure()
+    path?.measure()
     aboutHeight = about?.offsetHeight ?? 0
     positions = targets.map((node) => node.getBoundingClientRect().top + scrollY)
     if (pinned) {
@@ -64,6 +70,7 @@ export function navigation(header: HTMLElement, reduced: MediaQueryList) {
     schedule()
   }
   const stop = () => {
+    path?.interrupt()
     version++
     transition?.skipTransition()
     transition = undefined
@@ -101,6 +108,7 @@ export function navigation(header: HTMLElement, reduced: MediaQueryList) {
         target,
         scrollY - positions[index]!,
         target === about ? interview?.reading() : undefined,
+        target === experience ? path?.reading() : undefined,
       )
       return
     }
@@ -115,6 +123,7 @@ export function navigation(header: HTMLElement, reduced: MediaQueryList) {
       if (location.hash !== link.hash)
         history.pushState(null, '', home(document.documentElement.lang as Locale) + link.hash)
       if (node === about) interview?.reset()
+      if (node === experience) path?.reset()
       pinned = node
       node.focus({ preventScroll: true })
       measure()
@@ -135,6 +144,7 @@ export function navigation(header: HTMLElement, reduced: MediaQueryList) {
   }
   window.addEventListener('popstate', () => {
     stop()
+    if (path?.dialog.open) path.dialog.close()
     if (cases.pop()) return
     destination(location.hash)?.focus({ preventScroll: true })
     schedule()
@@ -162,8 +172,17 @@ export function navigation(header: HTMLElement, reduced: MediaQueryList) {
     if (offset) requestAnimationFrame(() => requestAnimationFrame(measure))
   })
   window.addEventListener('resize', measure)
-  const observer = new ResizeObserver(measure)
+  // Reflowing sticky sections inside a resize callback can resize their observed ancestors.
+  let resizeFrame = 0
+  const observer = new ResizeObserver(() => {
+    if (!resizeFrame)
+      resizeFrame = requestAnimationFrame(() => {
+        resizeFrame = 0
+        measure()
+      })
+  })
   for (const node of targets) observer.observe(node)
   if (interview) observer.observe(interview.stage)
+  if (path) observer.observe(path.stage)
   measure()
 }

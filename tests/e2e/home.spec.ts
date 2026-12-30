@@ -15,7 +15,7 @@ for (const locale of locales) {
       await expect(page.locator('nav a')).toHaveCount(5)
       for (const id of sections) {
         await expect(page.locator('#' + id)).toHaveCount(1)
-        await expect(page.locator('#' + id + ' h2')).toBeVisible()
+        await expect(page.locator('#' + id + ' h2:visible')).toBeVisible()
         await page.locator('nav a[href="#' + id + '"]').click()
         await expect(page).toHaveURL(path + '#' + id)
       }
@@ -24,7 +24,14 @@ for (const locale of locales) {
       await expect(page.locator('#about button')).toHaveCount(0)
       await expect(page.locator('#about a[data-study]:visible')).toHaveCount(4)
       await expect(page.locator('#about li')).toHaveCount(11)
-      await expect(page.locator('#career li')).toHaveCount(6)
+      await expect(page.locator('#career li:visible')).toHaveCount(6)
+      await expect(page.locator('#career a[download]')).toBeVisible()
+      await page.locator('#career summary').press('Enter')
+      await expect(page.locator('#career dt:visible')).toHaveCount(9)
+      await expect(page.locator('#career details a').first()).toHaveAttribute(
+        'href',
+        'https://www.typescriptlang.org/docs/',
+      )
       await expect(page.locator('#personal article')).toHaveCount(2)
       await expect(page.locator('address a')).toHaveCount(4)
       await expect(
@@ -157,7 +164,8 @@ test('canvas stops after input, reacts to preferences and falls back on context 
   await expect(zone).not.toHaveAttribute('data-live', '')
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await expect(zone).toHaveAttribute('data-live', '')
-  await page.locator('canvas').dispatchEvent('contextlost')
+  await expect(page.locator('#career canvas')).not.toHaveAttribute('width', /.+/)
+  await page.locator('#top canvas').dispatchEvent('contextlost')
   await expect(zone).not.toHaveAttribute('data-live', '')
   await expect(page.locator('h1')).toBeVisible()
 })
@@ -182,7 +190,7 @@ for (const mode of ['canvas', 'saveData']) {
 test('repeated resize and motion changes cannot revive stale contours', async ({ page }) => {
   await page.goto('/')
   await page.evaluate(() => {
-    const canvas = document.querySelector('canvas')!
+    const canvas = document.querySelector('#top canvas')!
     canvas.dispatchEvent(new Event('contextlost'))
     canvas.dispatchEvent(new Event('contextrestored'))
   })
@@ -190,7 +198,7 @@ test('repeated resize and motion changes cannot revive stale contours', async ({
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.setViewportSize({ width: 390, height: 844 })
   await page.emulateMedia({ reducedMotion: 'no-preference' })
-  await expect(page.locator('canvas')).toHaveAttribute('width', '390')
+  await expect(page.locator('#top canvas')).toHaveAttribute('width', '390')
   await expect(page.locator('.relief')).toHaveAttribute('data-live', '')
   await expect(page.locator('.relief')).not.toHaveAttribute('data-preparing', '')
 })

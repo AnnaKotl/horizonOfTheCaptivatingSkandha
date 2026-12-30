@@ -13,6 +13,7 @@ const externalLinks = new Set(
   [
     ...profile.channels.filter((c) => c.placement === 'direct'),
     ...portfolio.personal,
+    ...portfolio.skills.groups.flatMap((group) => group.items),
     ...studies.flatMap((s) => s.links),
   ].flatMap(({ href, ios, android }) =>
     [...(typeof href === 'string' ? [href] : Object.values(href)), ios, android].filter(Boolean),

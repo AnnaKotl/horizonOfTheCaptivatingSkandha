@@ -1,38 +1,124 @@
 ---
+import { desktop } from './terrain'
+import './career.css'
+import './reader.css'
 interface Props {
-  heading: string
-  stages: { role: string; start: string; end: string | undefined; company: string }[]
-  present: string
+  text: Record<
+    'name' | 'experience' | 'direction' | 'languages' | 'tech' | 'close' | 'view' | 'download',
+    string
+  >
+  role: string
+  stages: { id: string; role: string; start: string; period: string; description: string }[]
+  groups: { name: string; items: { name: string; href: string }[] }[]
   cv: string
-  download: string
 }
-const { heading, stages, present, cv, download } = Astro.props
-const month = (value: string) => value.split('-').reverse().join('.')
+const { text, stages, groups, cv, role } = Astro.props
+if (stages.length !== desktop.length)
+  throw new Error('Career stages must match the mountain markers')
 ---
 
-<section id="career" class="chapter bg-paper text-ink" tabindex="-1" aria-labelledby="career-title">
-  <div>
-    <h2 id="career-title">{heading}</h2>
-    <ol>
-      {stages.map(({ role, start, end, company }) => (
-        <li class="grid items-baseline gap-x-6 gap-y-1 border-t border-black/20 py-4 md:grid-cols-[32%_1fr_auto]">
-          <p class="text-base tabular-nums text-[#54585b]">
-            <time datetime={start}>{month(start)}</time> –{' '}
-            {end ? <time datetime={end}>{month(end)}</time> : present}
-          </p>
-          <h3 lang="en" class="font-display font-medium text-2xl tracking-tight">
-            {role}
-          </h3>
-          {company && <span>{company}</span>}
-        </li>
-      ))}
-    </ol>
-    <a
-      class="mt-6 inline-flex items-center min-h-12 rounded-xl bg-accent px-6 text-white hover:bg-action-hover"
-      href={cv}
-      download
-    >
-      {download}
-    </a>
+<section id="career" aria-labelledby="career-title" tabindex="-1">
+  <div class="timeline">
+    <div class="timeline-top">
+      <h2 id="career-title">{text.experience}</h2>
+      <button type="button" data-cv hidden aria-haspopup="dialog">
+        {text.view}
+      </button>
+      <a href={cv} download>
+        {text.download} · PDF
+      </a>
+    </div>
+    <div class="career-story">
+      <ol class="bios">
+        {stages.map(({ id, role, period, description }, i) => (
+          <li class="bio" id={'role-' + id}>
+            <h3 lang="en">{role}</h3>
+            <small>{period}</small>
+            <p id={'description-' + id}>{description}</p>
+            {i === stages.length - 1 && <aside>{text.direction}</aside>}
+          </li>
+        ))}
+      </ol>
+      <div class="ascent" hidden>
+        <canvas aria-hidden="true"></canvas>
+        <div class="steps" role="group" aria-labelledby="career-title">
+          {stages.map(({ id, start, role, period }) => (
+            <button
+              type="button"
+              aria-controls={'role-' + id}
+              aria-describedby={'description-' + id}
+              aria-label={role + ' — ' + period}
+            >
+              <time datetime={start}>{start.split('-').reverse().join('.')}</time>
+            </button>
+          ))}
+        </div>
+        <span lang="en" class="studio">
+          Echocode
+        </span>
+        <span lang="en" class="branch">
+          Freelance
+        </span>
+      </div>
+    </div>
+    <details>
+      <summary>
+        {text.tech}
+        <svg
+          width="27"
+          height="27"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-linejoin="round"
+          stroke-linecap="round"
+          stroke-width="1.65"
+          aria-hidden="true"
+        >
+          <path d="M4 8.5 12 16l8-7.5" />
+        </svg>
+      </summary>
+      <div class="skill-body">
+        <dl>
+          {groups.map(({ name, items }) => (
+            <div>
+              <dt lang="en">{name}</dt>
+              <dd>
+                {items.map(({ name, href }, i) => (
+                  <>
+                    {i ? ', ' : ''}
+                    <a href={href} target="_blank" rel="noreferrer">
+                      {name}
+                    </a>
+                  </>
+                ))}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </details>
   </div>
+  <dialog aria-labelledby="cv-name">
+    <form method="dialog">
+      <button aria-label={text.close}>
+        <svg
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+          aria-hidden="true"
+        >
+          <path d="m5 5 14 14M19 5 5 19" />
+        </svg>
+      </button>
+    </form>
+    <div class="document">
+      <h2 id="cv-name">{text.name}</h2>
+      <p lang="en">{role}</p>
+      <p>{text.languages}</p>
+    </div>
+  </dialog>
 </section>

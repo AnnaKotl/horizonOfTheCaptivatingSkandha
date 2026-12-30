@@ -22,7 +22,7 @@ interface Props {
 }
 
 const { locale } = Astro.props
-const { text, cv, projects, answers, technologies, channels, stages, independent } =
+const { text, cv, projects, answers, technologies, channels, stages, groups, independent } =
   homeContent(locale)
 ---
 
@@ -41,12 +41,6 @@ const { text, cv, projects, answers, technologies, channels, stages, independent
     message={text.message}
     email={profile.email}
   />
-  <Career
-    heading={text.experience}
-    stages={stages}
-    cv={cv}
-    download={text.download}
-    present={text.present}
-  />
+  <Career {text} {stages} {groups} {cv} role={profile.role} />
   <Personal heading={text.personal} projects={independent} />
 </Portfolio>

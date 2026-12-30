@@ -30,6 +30,8 @@ interface Copy {
   personal: string
   download: string
   view: string
+  direction: string
+  languages: string
   how: string
   tech: string
   interests: string
@@ -64,6 +66,9 @@ export const copy = {
     personal: 'Власні проєкти',
     download: 'Завантажити CV',
     view: 'Переглянути CV',
+    direction:
+      'Досліджую, як застосовувати AI у розробці. Розглядаю перехід у MilTech або DefTech і вчуся пілотувати FPV-дрони.',
+    languages: 'Україна. Українська — рідна, англійська — B1.',
     how: 'Як я працюю',
     tech: 'Мій техстек',
     interests: 'Захоплення',
@@ -107,6 +112,9 @@ export const copy = {
     personal: 'My projects',
     download: 'Download CV',
     view: 'View CV',
+    direction:
+      'I’m exploring how AI can help with software development. I’m also considering a move into MilTech or DefTech and learning to fly FPV drones.',
+    languages: 'Ukraine. Native Ukrainian, B1 English.',
     how: 'How I work',
     tech: 'My tech stack',
     interests: 'Interests',

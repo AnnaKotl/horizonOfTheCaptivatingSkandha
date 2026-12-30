@@ -2,6 +2,7 @@ import { answerParts } from '../domain/portfolio'
 import type { Locale } from '../domain/routes'
 import { parsePortfolio, readPortfolio } from './catalogue'
 import { studyContent } from './studies'
+import { period } from './period'
 import { copy, profile } from './profile'
 
 export function homeContent(locale: Locale) {
@@ -39,11 +40,21 @@ export function homeContent(locale: Locale) {
       body: answer.body.map((p) => answerParts(p[locale], locale, facts, link)),
     }
   })
-  const stages = career.map(({ role, start, end, track }) => ({
-    role,
-    start,
-    end,
-    company: track === 'echocode' ? 'Echocode' : '',
+  const stages = career
+    .toSorted((a, b) => a.start.localeCompare(b.start))
+    .map((stage) => ({
+      id: stage.id,
+      role: stage.role,
+      start: stage.start,
+      period: period(stage, locale),
+      description: stage.description[locale],
+    }))
+  const groups = skills.groups.map(({ name, items }) => ({
+    name,
+    items: items.map(({ name, href }) => ({
+      name: typeof name === 'string' ? name : name[locale],
+      href,
+    })),
   }))
   const independent = personal.map(({ name, href, description }) => ({
     name,
@@ -57,6 +68,7 @@ export function homeContent(locale: Locale) {
     answers,
     technologies: skills.technologies,
     stages,
+    groups,
     independent,
     channels: profile.channels.filter((item) => item.placement === 'direct'),
   }
