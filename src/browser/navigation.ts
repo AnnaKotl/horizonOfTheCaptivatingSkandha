@@ -1,0 +1,142 @@
+import { sections } from '../domain/sections'
+import { localePosition, rememberLocale } from './locale'
+
+export function navigation(header: HTMLElement, reduced: MediaQueryList) {
+  const rail = header.querySelector<HTMLElement>('.rail')!
+  const language = header.querySelector<HTMLAnchorElement>('[hreflang]')!
+  const links = header.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')
+  const targets = ['top', ...sections].map((id) => document.getElementById(id)!)
+  const destination = (hash: string) => targets.find((node) => '#' + node.id === hash)
+  const initial = performance.getEntriesByType('navigation')[0] as
+    PerformanceNavigationTiming | undefined
+  let pinned = initial?.type === 'navigate' ? destination(location.hash) : undefined
+  let offset = localePosition(pinned)
+  let positions: number[] = []
+  let current = ''
+  let frame = 0
+  let transition: ViewTransition | undefined
+  let version = 0
+  const refresh = () => {
+    frame = 0
+    const y = window.scrollY,
+      h = window.innerHeight
+    const atEnd = y + h >= document.documentElement.scrollHeight - 1
+    const next = atEnd
+      ? targets.at(-1)!
+      : (targets[positions.findLastIndex((top) => top <= y + h * 0.38)] ?? targets[0]!)
+    const start = Math.max(81, Math.min(h * 0.132, positions[1]! * 0.36 - 158))
+    const travel = Math.max(0, h - 192 - start)
+    const railY =
+      start + (reduced.matches ? 0 : travel * Math.min(1, Math.max(0, y) / positions[1]!))
+    header.toggleAttribute('data-compact', y > 24)
+    if (rail.style.getPropertyValue('--rail-y') !== railY + 'px')
+      rail.style.setProperty('--rail-y', railY + 'px')
+    if (next.id === current) return
+    current = next.id
+    for (const link of links) {
+      if (link.hash === '#' + current) link.setAttribute('aria-current', 'location')
+      else link.removeAttribute('aria-current')
+    }
+  }
+  const schedule = () => {
+    if (!frame) frame = requestAnimationFrame(refresh)
+  }
+  function measure() {
+    positions = targets.map((node) => node.getBoundingClientRect().top + scrollY)
+    if (pinned) {
+      const top = positions[targets.indexOf(pinned)]! + Math.min(offset, pinned.offsetHeight - 1)
+      if (Math.abs(scrollY - top) > 1) window.scrollTo({ top, behavior: 'instant' })
+    }
+    schedule()
+  }
+  const stop = () => {
+    version++
+    transition?.skipTransition()
+    transition = undefined
+    pinned = undefined
+    offset = 0
+  }
+  document.addEventListener('click', (event) => {
+    const link = event.target instanceof Element ? event.target.closest('a') : null
+    if (
+      !link ||
+      event.defaultPrevented ||
+      event.button !== 0 ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.altKey ||
+      link.target ||
+      link.hasAttribute('download')
+    )
+      return
+    if (link === language) {
+      const index =
+        scrollY + innerHeight >= document.documentElement.scrollHeight - 1
+          ? positions.length - 1
+          : Math.max(
+              0,
+              positions.findLastIndex((top) => top <= scrollY + 1),
+            )
+      const target = targets[index]!
+      rememberLocale(language, target, scrollY - positions[index]!)
+      return
+    }
+    if (!link.getAttribute('href')?.startsWith('#')) return
+    const node = destination(link.hash)
+    if (!node) return
+    event.preventDefault()
+    stop()
+    const intent = version
+    const move = () => {
+      if (intent !== version) return
+      if (location.hash !== link.hash) history.pushState(null, '', link.hash)
+      pinned = node
+      node.focus({ preventScroll: true })
+      measure()
+    }
+    if (reduced.matches || !document.startViewTransition) {
+      move()
+      return
+    }
+    const active = document.startViewTransition(move)
+    transition = active
+    active.ready.catch(() => {})
+    void active.finished.then(() => {
+      if (transition === active) transition = undefined
+    })
+  })
+  for (const type of ['wheel', 'touchstart', 'pointerdown', 'keydown', 'pagehide']) {
+    window.addEventListener(type, stop, { passive: true })
+  }
+  window.addEventListener('popstate', () => {
+    stop()
+    destination(location.hash)?.focus({ preventScroll: true })
+    schedule()
+  })
+  language.addEventListener('pointerenter', () => language.removeAttribute('data-quiet'))
+  language.addEventListener('focus', () => language.removeAttribute('data-quiet'))
+  document.addEventListener('keydown', (event) => {
+    if (
+      event.key === 'Escape' &&
+      !event.defaultPrevented &&
+      language.matches(':hover,:focus-visible')
+    )
+      language.toggleAttribute('data-quiet', true)
+  })
+  reduced.addEventListener('change', () => {
+    stop()
+    schedule()
+  })
+  window.addEventListener('scroll', schedule, { passive: true })
+  window.addEventListener('pageshow', (event) => {
+    if (event.persisted) stop()
+    measure()
+    // WebKit can apply the fragment again after pageshow.
+    if (offset) requestAnimationFrame(() => requestAnimationFrame(measure))
+  })
+  window.addEventListener('resize', measure)
+  const observer = new ResizeObserver(measure)
+  for (const node of targets) observer.observe(node)
+  measure()
+}

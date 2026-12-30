@@ -1,0 +1,24 @@
+---
+interface Props {
+  heading: string
+  projects: { name: string; headline: string; credit: string }[]
+}
+const { heading, projects } = Astro.props
+---
+
+<section class="chapter bg-paper text-ink" id="work" aria-labelledby="work-title" tabindex="-1">
+  <div>
+    <h2 id="work-title">{heading}</h2>
+    <ul>
+      {projects.map(({ name, headline, credit }) => (
+        <li class="grid items-baseline gap-x-5 gap-y-1 border-t border-black/20 py-5 md:grid-cols-[32%_1fr_auto]">
+          <h3 class="font-display text-2xl font-medium tracking-tight">{name}</h3>
+          <p>{headline}</p>
+          <span class="text-base text-[#54585b]" lang="en">
+            {credit}
+          </span>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>

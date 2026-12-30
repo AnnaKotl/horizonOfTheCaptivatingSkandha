@@ -8,6 +8,11 @@ import { verifyResources } from '../src/content/resources.ts'
 const portfolio = parsePortfolio(readPortfolio())
 const { profile } = portfolio
 const resources = await verifyResources(portfolio, 'dist')
+const externalLinks = new Set(
+  [...profile.channels.filter((c) => c.placement === 'direct'), ...portfolio.personal].flatMap(
+    ({ href }) => (typeof href === 'string' ? [href] : Object.values(href)),
+  ),
+)
 const pages = locales.map((locale) => home(locale).slice(1) + 'index.html')
 const fixed = new Set([
   ...resources,
@@ -19,6 +24,14 @@ const fixed = new Set([
 ])
 const files = readdirSync('dist', { recursive: true }).map((path) => path.replaceAll('\\', '/'))
 const read = (path) => readFileSync('dist/' + path, 'utf8')
+const scripts = files.filter((path) => path.endsWith('.js'))
+assert.equal(scripts.length, 1, 'Expected a single client entry')
+const [entry] = scripts
+assert.match(entry, /^_astro\/[\w.-]+\.astro_astro_type_script_index_0_lang\.[\w-]+\.js$/)
+fixed.add(entry)
+const moduleTag = '<script type="module" src="/' + entry + '"></script>'
+const js = gzipSync(read(entry)).length
+assert(js <= 80 * 1024, 'JS budget exceeded')
 let css = 0
 for (const path of files) {
   const stat = lstatSync('dist/' + path)
@@ -27,14 +40,20 @@ for (const path of files) {
   if (!fixed.delete(path)) {
     assert.match(
       path,
-      /^_astro\/(?:[\w.-]+\.[\w-]+\.css|Fixel(?:Text-Regular|Display-Medium)\.[\w-]+\.woff2|relief(?:-mobile)?\.[\w-]+\.webp)$/,
+      /^_astro\/(?:[\w.-]+\.[\w-]+\.css|Fixel(?:Text-Regular|Display-Medium)\.[\w-]+\.woff2|cursor-(?:blue|black)\.[\w-]+\.svg|relief(?:-mobile)?\.[\w-]+\.webp)$/,
     )
   }
-  if (!/\.(css|html|svg)$/.test(path)) continue
-  const data = read(path)
+  if (!/\.(css|html|svg|js)$/.test(path)) continue
+  let data = read(path)
+  if (pages.includes(path)) {
+    assert(data.includes(moduleTag), 'Missing client entry: ' + path)
+    data = data.replace(moduleTag, '')
+  }
   assert.doesNotMatch(
-    data,
-    /<script\b|<style\b|\b(?:href|src)=["'](?:https?:|\/\/)|data:[^,]+;base64|\.local\/|\.dev\.vars|TELEGRAM_BOT_TOKEN|form=success/i,
+    data.replace(/<a\s[^>]*?href="(https:[^"]+)"/g, (match, url) =>
+      externalLinks.has(url) ? match.replace(url, '') : match,
+    ),
+    /<script\b|<style\b|\son\w+\s*=|\b(?:href|src)\s*=\s*["']?javascript:|\b(?:href|src)=["'](?:https?:|\/\/)|data:[^,]+;base64|\.local\/|\.dev\.vars|TELEGRAM_BOT_TOKEN|form=success/i,
     path,
   )
   if (path.endsWith('.css')) {
@@ -66,4 +85,6 @@ for (const path of files) {
 assert.equal(fixed.size, 0, 'Missing: ' + [...fixed].join(', '))
 assert.match(read('fonts/OFL.txt'), /SIL OPEN FONT LICENSE Version 1.1/)
 assert(css <= 40 * 1024, 'CSS budget exceeded')
-console.log('Static preview: 3 pages, JS 0 B, CSS ' + css + ' B gzip. No unexpected files.')
+console.log(
+  'Static preview: 3 pages, JS ' + js + ' B gzip, CSS ' + css + ' B gzip. No unexpected files.',
+)

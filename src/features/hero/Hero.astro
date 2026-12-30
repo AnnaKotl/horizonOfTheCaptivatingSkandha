@@ -14,10 +14,9 @@ const { role, intro, cta } = Astro.props
   tabindex="-1"
   class="relative isolate grid min-h-svh items-center text-center"
 >
-  <div
-    class="relief pointer-events-none absolute inset-x-0 bottom-0 -z-10"
-    aria-hidden="true"
-  ></div>
+  <div class="relief pointer-events-none absolute inset-x-0 bottom-0 -z-10" aria-hidden="true">
+    <canvas class="absolute inset-0 h-full w-full"></canvas>
+  </div>
   <div class="letter">
     <h1 id="role" lang="en" class="mx-auto w-fit text-balance font-display font-medium">
       {role}
@@ -25,8 +24,9 @@ const { role, intro, cta } = Astro.props
     <p class="mx-auto text-balance">{intro}</p>
     <a
       href="#contact"
-      class="inline-flex items-center justify-center rounded-xl bg-accent font-display font-medium text-white hover:bg-action-hover focus-visible:bg-action-hover"
+      class="relative overflow-hidden inline-flex items-center justify-center rounded-xl bg-accent font-display font-medium text-white hover:bg-action-hover focus-visible:bg-action-hover"
     >
+      <span aria-hidden="true"></span>
       {cta}
     </a>
   </div>
@@ -35,8 +35,21 @@ const { role, intro, cta } = Astro.props
 <style>
   .relief {
     height: max(54%, min(76%, 55vw));
-    background: url('../../assets/relief.webp') center / 100% 100% no-repeat;
+
     mask-image: linear-gradient(transparent, black 8%, black 71%, transparent 96%);
+  }
+  .relief::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: url('../../assets/relief.webp') center / 100% 100% no-repeat;
+  }
+  .relief[data-preparing]::before,
+  .relief[data-live]::before {
+    opacity: 0;
+  }
+  .relief:not([data-live]) canvas {
+    visibility: hidden;
   }
   .letter {
     min-width: 0;
@@ -81,6 +94,11 @@ const { role, intro, cta } = Astro.props
       max-width: 56vw;
     }
   }
+  @media (width<=760px) {
+    p {
+      font-size: 1rem;
+    }
+  }
   @media (min-width: 935px) and (max-height: 810px) {
     h1 {
       font-size: min(7.55vw, 13.25vh, 7.25rem);
@@ -108,34 +126,87 @@ const { role, intro, cta } = Astro.props
       padding-block: 6.875rem max(27svh, 8rem);
     }
     h1 {
-      font-size: 10.8vw;
-      line-height: 0.97;
+      font-size: 9.45vw;
     }
     p {
       max-width: min(87%, 24em);
       font-size: 1rem;
     }
-    .relief {
+    .relief::before {
       background-image: url('../../assets/relief-mobile.webp');
+    }
+    .relief {
       height: clamp(12.5rem, 46svh, 86vw);
       bottom: 4%;
     }
   }
+
+  @media (width <= 630px) {
+    h1 {
+      font-size: 10.8vw;
+      line-height: 0.97;
+    }
+  }
   @media (width < 670px) and (height < 496px) {
     .letter {
-      padding-block: 5.5rem 4rem;
+      padding-block: 5rem calc(6rem + env(safe-area-inset-bottom));
     }
     h1 {
-      font-size: min(10.8vw, 12vh);
+      font-size: min(10.8vw, max(2rem, 10vh));
+    }
+    p {
+      margin-top: 0.75rem;
+      max-width: 88%;
+    }
+    a {
+      margin-top: 0.75rem;
     }
     .relief {
       height: 42%;
       bottom: 0;
     }
   }
+  @media (width < 670px) and (height <390px) {
+    .letter {
+      padding-top: max(3.875rem, calc(env(safe-area-inset-top) + 56px));
+    }
+    p {
+      line-height: 1.25;
+    }
+    a {
+      min-height: 2.875rem;
+    }
+  }
   @media (width <= 350px) {
     p {
       font-size: 0.96875rem;
+    }
+  }
+  a span {
+    position: absolute;
+    pointer-events: none;
+    left: 0;
+    top: 0;
+    opacity: 0;
+    width: 220%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--ice);
+  }
+  @media (any-pointer: fine) and (forced-colors: none) {
+    #top {
+      cursor:
+        url('../../assets/cursor-blue.svg?no-inline') 2 2,
+        auto;
+    }
+    h1,
+    p {
+      cursor: text;
+    }
+    a {
+      cursor:
+        url('../../assets/cursor-black.svg?no-inline') 2 2,
+        pointer;
     }
   }
 </style>

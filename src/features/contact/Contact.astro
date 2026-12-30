@@ -3,9 +3,10 @@ interface Props {
   invitation: string
   message: string
   email: string
+  channels: { name: string; href: string }[]
 }
 
-const { invitation, message, email } = Astro.props
+const { invitation, message, email, channels } = Astro.props
 const [mailbox, domain] = email.split('@')
 ---
 
@@ -22,7 +23,7 @@ const [mailbox, domain] = email.split('@')
     <p class="mt-[1.3em] max-w-[32ch] leading-[1.4] text-[#d0d4d8]">{message}</p>
     <address class="not-italic">
       <a
-        class="flex flex-wrap items-center gap-y-1 border-y border-white/15 py-3 font-display font-medium hover:text-ice"
+        class="flex flex-wrap items-center gap-y-1 border-t border-white/15 py-3 font-display font-medium hover:text-ice"
         href={`mailto:${email}`}
       >
         <span
@@ -36,6 +37,15 @@ const [mailbox, domain] = email.split('@')
           {domain}
         </span>
       </a>
+      {channels.map(({ name, href }) => (
+        <a
+          class="flex items-center justify-between border-t border-white/15 py-3 font-display font-medium hover:text-ice last:border-b"
+          href={href}
+        >
+          {name}
+          <span aria-hidden="true">↗</span>
+        </a>
+      ))}
     </address>
   </div>
 </section>
@@ -57,8 +67,10 @@ const [mailbox, domain] = email.split('@')
   p {
     font-size: clamp(1.0625rem, 1.5vw, 1.5rem);
   }
-  a {
+  address {
     margin-top: clamp(1.875rem, 4vw, 3.75rem);
+  }
+  a {
     font-size: clamp(0.9375rem, 1.22vw, 1.1875rem);
     min-height: clamp(3.0625rem, 4.25vw, 4.5rem);
     letter-spacing: -0.023em;

@@ -23,6 +23,10 @@ interface Copy {
   work: string
   approach: string
   experience: string
+  projectsAction: string
+  contactAction: string
+  personalNav: string
+  present: string
   personal: string
   download: string
   view: string
@@ -53,6 +57,10 @@ export const copy = {
     work: 'Кейси',
     approach: 'Підхід',
     experience: 'Досвід',
+    projectsAction: 'Проєкти',
+    contactAction: 'Зв’язатись',
+    personalNav: 'Власні проєкти',
+    present: 'дотепер',
     personal: 'Власні проєкти',
     download: 'Завантажити CV',
     view: 'Переглянути CV',
@@ -92,6 +100,10 @@ export const copy = {
     work: 'Work',
     approach: 'Approach',
     experience: 'Experience',
+    projectsAction: 'Projects',
+    contactAction: 'Get in touch',
+    personalNav: 'Personal',
+    present: 'present',
     personal: 'My projects',
     download: 'Download CV',
     view: 'View CV',

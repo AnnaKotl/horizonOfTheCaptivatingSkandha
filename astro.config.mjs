@@ -5,6 +5,6 @@ export default defineConfig({
   output: 'static',
   trailingSlash: 'always',
   build: { inlineStylesheets: 'never' },
-  vite: { plugins: [tailwindcss()] },
+  vite: { build: { assetsInlineLimit: 0 }, plugins: [tailwindcss()] },
   devToolbar: { enabled: false },
 })

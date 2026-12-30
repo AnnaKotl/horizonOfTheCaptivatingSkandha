@@ -1,6 +1,11 @@
 ---
 import type { GetStaticPaths } from 'astro'
-import { copy, profile } from '../content/profile'
+import { homeContent } from '../content/home'
+import Work from '../features/work/Work.astro'
+import Approach from '../features/approach/Approach.astro'
+import Career from '../features/career/Career.astro'
+import Personal from '../features/personal/Personal.astro'
+import { profile } from '../content/profile'
 import { alternate, home, locales, localeSegment, type Locale } from '../domain/routes'
 import Contact from '../features/contact/Contact.astro'
 import Hero from '../features/hero/Hero.astro'
@@ -18,7 +23,8 @@ interface Props {
 }
 
 const { locale } = Astro.props
-const text = copy[locale]
+const { text, cv, navigation, projects, answers, channels, stages, independent } =
+  homeContent(locale)
 const other = alternate(locale)
 ---
 
@@ -26,12 +32,34 @@ const other = alternate(locale)
   <Header
     slot="header"
     name={text.name}
-    contact={text.contact}
+    labels={navigation}
+    projectsAction={text.projectsAction}
+    contactAction={text.contactAction}
+    cv={cv}
+    download={text.download}
     locale={locale}
     switchLabel={text.switchLanguage}
     other={other}
     href={home(other)}
   />
   <Hero role={profile.role} intro={text.intro} cta={text.cta} />
-  <Contact invitation={text.invitation} message={text.message} email={profile.email} />
+  <Work heading={text.work} projects={projects} />
+  <Approach heading={text.how} answers={answers} />
+  <Contact
+    channels={channels}
+    invitation={text.invitation}
+    message={text.message}
+    email={profile.email}
+  />
+  <Career
+    heading={text.experience}
+    stages={stages}
+    cv={cv}
+    download={text.download}
+    present={text.present}
+  />
+  <Personal heading={text.personal} projects={independent} />
+  <script>
+    import '../browser/home'
+  </script>
 </Page>

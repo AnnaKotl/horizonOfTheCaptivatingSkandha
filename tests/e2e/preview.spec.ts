@@ -1,26 +1,6 @@
-import { test as base, expect } from '@playwright/test'
+import { test, expect } from './local'
 import { copy, profile } from '../../src/content/profile'
 import { alternate, home, locales } from '../../src/domain/routes'
-
-const test = base.extend({
-  page: async ({ page, baseURL }, use) => {
-    const unexpected: string[] = []
-    await page.route('**/*', async (route) => {
-      const url = new URL(route.request().url())
-      if (url.origin === baseURL && route.request().method() === 'GET') {
-        return route.continue()
-      }
-      unexpected.push(url.origin)
-      return route.abort()
-    })
-    page.on('pageerror', (error) => unexpected.push(error.name))
-    page.on('console', (message) => {
-      if (message.type() === 'error') unexpected.push(message.text())
-    })
-    await use(page)
-    expect(unexpected).toEqual([])
-  },
-})
 
 test('Pages serves the preview policies even for an unknown case', async ({ request }) => {
   for (const path of ['/', '/en/', '/cases/missing/', '/en/cases/missing/']) {
@@ -42,6 +22,7 @@ test('Pages serves the preview policies even for an unknown case', async ({ requ
     ]) {
       expect(headers['content-security-policy']).toContain(directive + " 'none'")
     }
+    expect(headers['content-security-policy']).toContain("script-src 'self'")
     const html = await response.text()
     expect(html).toContain('name="robots" content="noindex')
     if (missing) {
@@ -155,7 +136,8 @@ for (const locale of locales) {
         expect(sizes.fonts).toBe(2)
         expect(sizes.loaded).toEqual(['loaded', 'loaded'])
         expect(sizes.early).toEqual([])
-        expect(sizes.scripts).toBe(0)
+        expect(sizes.scripts).toBe(1)
+        await expect(page.locator('script:not([src])')).toHaveCount(0)
         expect(sizes.posters).toBe(1)
         expect(sizes.overflow).toBe(0)
         expect(assets.filter((url) => url.endsWith('.woff2'))).toHaveLength(2)
@@ -211,9 +193,9 @@ for (const locale of locales) {
         label,
       ).toBeLessThanOrEqual(1)
       await page.keyboard.press('Tab')
-      await expect(page.locator('address a')).toBeFocused()
-      await expect(page.locator('address a')).toContainText(profile.email)
-      await expect(page.locator('address a')).toBeInViewport({ ratio: 1 })
+      await expect(page.locator('address a[href^="mailto:"]')).toBeFocused()
+      await expect(page.locator('address a[href^="mailto:"]')).toContainText(profile.email)
+      await expect(page.locator('address a[href^="mailto:"]')).toBeInViewport({ ratio: 1 })
     }
   })
 }
