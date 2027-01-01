@@ -31,11 +31,17 @@ const fixed = new Set([
   ...pages.keys(),
   '404.html',
   '_headers',
+  '_routes.json',
   'favicon.svg',
   'fonts/OFL.txt',
 ])
 const files = readdirSync('dist', { recursive: true }).map((path) => path.replaceAll('\\', '/'))
 const read = (path) => readFileSync('dist/' + path, 'utf8')
+assert.deepEqual(JSON.parse(read('_routes.json')), {
+  version: 1,
+  include: ['/api/contact'],
+  exclude: [],
+})
 const scripts = files.filter((path) => path.endsWith('.js'))
 assert.equal(scripts.length, 3, 'Expected one entry, contact and scene')
 const scene = scripts.find((path) => /^_astro\/window\.[\w-]+\.js$/.test(path))
@@ -74,7 +80,7 @@ for (const path of files) {
     data.replace(/<a\s[^>]*?href="(https:[^"]+)"/g, (match, url) =>
       externalLinks.has(url) ? match.replace(url, '') : match,
     ),
-    /<script\b|<style\b|\son\w+\s*=|\b(?:href|src)\s*=\s*["']?javascript:|\b(?:href|src)=["'](?:https?:|\/\/)|data:[^,]+;base64|\.local\/|\.dev\.vars|TELEGRAM_BOT_TOKEN|form=success/i,
+    /<script\b|<style\b|\son\w+\s*=|\b(?:href|src)\s*=\s*["']?javascript:|\b(?:href|src)=["'](?:https?:|\/\/)|data:[^,]+;base64|\.local\/|\.dev\.vars|fixture_marker|@synthetic_user|STUB_ORIGIN|TELEGRAM_BOT_TOKEN|TELEGRAM_CHAT_ID|CONTACT_HASH_KEY|api[.]telegram[.]org|contact_attempts|form=success/i,
     path,
   )
   if (path.endsWith('.css')) {

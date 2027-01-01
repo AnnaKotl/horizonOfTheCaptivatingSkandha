@@ -46,12 +46,20 @@ export default defineConfig(
     languageOptions: {
       globals: {
         process: 'readonly',
+        fetch: 'readonly',
+        Request: 'readonly',
+        Response: 'readonly',
         console: 'readonly',
         URL: 'readonly',
         structuredClone: 'readonly',
       },
     },
   },
+  boundary(
+    ['src/server/**/*.ts', 'functions/**/*.ts'],
+    '(^|/)(browser|content|features|ui|tests|[.]local)(/|$)|^node:',
+    'Keep the edge independent of browser, build and test modules.',
+  ),
   boundary(
     ['src/domain/**/*.{ts,js,mjs}'],
     '^(?![.]/)|/[.][.]/',

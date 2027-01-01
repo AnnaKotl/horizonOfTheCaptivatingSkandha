@@ -52,9 +52,16 @@ export function parseInquiry(input: unknown) {
   const replyTo = data.replyTo.trim(),
     message = data.message.trim()
   const fields = {
-    replyTo: !replyTo ? 'required' : !reachable(replyTo) ? 'invalid' : undefined,
+    replyTo: !replyTo
+      ? 'required'
+      : !reachable(replyTo) || /[\p{Cc}\p{Cf}\p{Cs}\u2028\u2029]/u.test(replyTo)
+        ? 'invalid'
+        : undefined,
     message:
-      !/[^\s\p{Cf}\p{Cc}]/u.test(message) || message.length > limits.message
+      !/[^\s\p{Cf}\p{Cc}]/u.test(message) ||
+      message.includes('\0') ||
+      /[\p{Cs}\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/u.test(message) ||
+      message.length > limits.message
         ? 'invalid'
         : undefined,
   } as const

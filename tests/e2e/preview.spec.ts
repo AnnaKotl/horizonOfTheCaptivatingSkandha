@@ -95,10 +95,13 @@ for (const locale of locales) {
 
   for (const [width, height] of [
     [1175, 770],
+    [1496, 816],
+    [1920, 1080],
+    [320, 568],
     [390, 844],
   ] as const) {
     test.describe(`${locale} at ${width}px`, () => {
-      const mobile = width === 390
+      const mobile = width <= 390
       test.use({
         viewport: { width, height },
         hasTouch: mobile,
@@ -138,6 +141,7 @@ for (const locale of locales) {
         console.log(locale, width, sizes.transfer, 'B transferred before scrolling')
         expect(sizes.transfer).toBeGreaterThan(0)
         expect(sizes.transfer).toBeLessThanOrEqual(500 * 1024)
+        if (!mobile) expect(sizes.transfer).toBeLessThanOrEqual(450 * 1024)
         expect(sizes.fonts).toBe(2)
         expect(sizes.loaded).toEqual(['loaded', 'loaded'])
         expect(sizes.early).toEqual([])

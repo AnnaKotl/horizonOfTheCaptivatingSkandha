@@ -231,12 +231,12 @@ export function mount(root: HTMLElement, motion: Motion, draft: Draft) {
     }
     const { value } = parsed
     const old = draft.attempt?.value
-    if (
-      !old ||
-      value.replyTo !== old.replyTo ||
-      value.message !== old.message ||
-      value.topic !== old.topic
-    ) {
+    const checking =
+      !!old &&
+      value.replyTo === old.replyTo &&
+      value.message === old.message &&
+      value.topic === old.topic
+    if (!checking) {
       if (!crypto.randomUUID) {
         render('failed', true)
         return
@@ -247,7 +247,7 @@ export function mount(root: HTMLElement, motion: Motion, draft: Draft) {
     submit.focus({ preventScroll: true })
     ping()
     const attempt = draft.attempt!
-    draft.pending = send(attempt.value, attempt.key)
+    draft.pending = send(attempt.value, attempt.key, checking)
     void wait(draft.pending)
   }
   reply.value = draft.replyTo ?? ''

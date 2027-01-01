@@ -78,7 +78,9 @@ export async function terrain(
   context.lineCap = 'round'
   const gradient = context.createLinearGradient(0, 0, width, 0)
   for (const [at, color] of ink) gradient.addColorStop(at, color)
-  const radius = Math.min(178, Math.max(112, width * 0.116))
+  const fullRadius = Math.min(178, Math.max(112, width * 0.116))
+  let radius = fullRadius
+  let constrained = false
   const strip = Math.ceil(canvas.width / 8)
   let settled = 0
   function stroke(from: number, to: number, bend?: Bend, progress = 1) {
@@ -132,7 +134,7 @@ export async function terrain(
     return slowest
   }
   let previous: { x: number; y: number } | undefined
-  function patch(x: number, y: number, bend?: Bend) {
+  function patch(x: number, y: number, radius: number, bend?: Bend) {
     // Snap the clip to device pixels so repeated strokes never build a seam.
     const left = Math.floor((Math.min(x, bend?.x ?? x) - radius - 6) * sx) / sx,
       top = Math.floor((Math.min(y, bend?.y ?? y) - radius - 6) * sy) / sy
@@ -168,9 +170,17 @@ export async function terrain(
     for (const row of lines) row.edge = 0
     previous = undefined
   }
-  function deform(bend?: Bend) {
+  function deform(bend?: Bend, slow = false) {
+    // Keep the native pixel density. Bound the affected area on slow HiDPI frames.
+    if (previous && slow && ratio > 1) constrained = true
+    const priorRadius = radius
+    if (constrained) radius = Math.max(fullRadius / ratio, radius * 0.86)
     const from = previous ?? bend
-    if (from) patch(from.x, from.y, bend)
+    if (from) patch(from.x, from.y, priorRadius, bend)
+    if (!bend) {
+      radius = fullRadius
+      constrained = false
+    }
     previous = bend ? { x: bend.x, y: bend.y } : undefined
   }
   return { finish, deform, reveal }

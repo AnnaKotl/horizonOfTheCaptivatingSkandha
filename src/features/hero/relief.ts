@@ -76,14 +76,15 @@ export function relief(top: HTMLElement, reduced: Motion) {
       finish()
       return
     }
-    const k = 1 - Math.exp(-Math.min(54, Math.max(1, now - last)) / 49)
+    const interval = now - last
+    const k = 1 - Math.exp(-Math.min(54, Math.max(1, interval)) / 49)
     last = now
     bend.x += (mx - bend.x) * k
     bend.y += (my - bend.y) * k
     bend.tilt += (drag - bend.tilt) * k
     drag *= 1 - k * 0.24
     bend.heat += (force - bend.heat) * k
-    surface.deform(bend)
+    surface.deform(bend, interval > 32)
     queue()
   }
   async function sync() {

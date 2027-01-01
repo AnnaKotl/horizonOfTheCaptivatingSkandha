@@ -221,3 +221,30 @@ test('hero light starts at the pointer and respects the system motion setting', 
   await action.hover()
   expect(await wave.evaluate((el) => el.getAnimations().length)).toBe(0)
 })
+
+test('hidden hero stops drawing and resumes without replaying input', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.locator('.relief')).toHaveAttribute('data-live', '')
+  await page.keyboard.press('Escape')
+  await page.evaluate(() => {
+    const canvas = document.querySelector<HTMLCanvasElement>('#top canvas')!
+    const pen = canvas.getContext('2d')!
+    pen.stroke = new Proxy(pen.stroke, {
+      apply(target, context, args) {
+        canvas.dataset.drawn = 'yes'
+        return Reflect.apply(target, context, args)
+      },
+    })
+    Object.defineProperty(document, 'hidden', { value: true, configurable: true })
+    document.dispatchEvent(new Event('visibilitychange'))
+  })
+  const canvas = page.locator('#top canvas')
+  await page.mouse.move(170, 560, { steps: 8 })
+  await expect(canvas).not.toHaveAttribute('data-drawn', 'yes')
+  await page.evaluate(() => {
+    Reflect.deleteProperty(document, 'hidden')
+    document.dispatchEvent(new Event('visibilitychange'))
+  })
+  await page.mouse.move(200, 560)
+  await expect(canvas).toHaveAttribute('data-drawn', 'yes')
+})

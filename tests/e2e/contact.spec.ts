@@ -311,3 +311,78 @@ test.describe('narrow touch screen', () => {
     expect(calls).toBe(1)
   })
 })
+
+for (const refusal of [429, 503, 409, 403, 422, 'offline'] as const) {
+  test('uncertain attempt survives ' + refusal + ' and translation', async ({ page }) => {
+    await page.addInitScript((failure) => {
+      const real = window.fetch
+      let calls = 0
+      let original: string
+      window.fetch = async (input, init) => {
+        if (input !== '/api/contact') return real(input, init)
+        const key = new Headers(init?.headers).get('Idempotency-Key')
+        const payload = JSON.stringify([key, init?.body])
+        calls++
+        if (calls === 1) {
+          original = payload
+          throw new DOMException('Timeout', 'TimeoutError')
+        }
+        if (calls === 2 && failure !== 'offline')
+          return Response.json(
+            failure === 422 ? { code: 'invalid', field: 'message' } : { code: 'failed' },
+            { status: failure },
+          )
+        document.body.dataset.sameAttempt = String(!!key && payload === original)
+        return Response.json({ code: 'sent' })
+      }
+    }, refusal)
+    await page.goto('/#contact')
+    await fill(page)
+    const send = page.locator('#review')
+    await send.click()
+    await expect(page.locator('.line p')).toHaveText(copy.uk.unknown)
+    await page.locator('.language').click()
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+    if (refusal === 'offline')
+      await page.evaluate(() => {
+        Object.defineProperty(navigator, 'onLine', { value: false, configurable: true })
+      })
+    await send.click()
+    await expect(send).not.toHaveAttribute('aria-busy', 'true')
+    const feedback = await page.locator('.line p').textContent()
+    if (refusal === 'offline')
+      await page.evaluate(() => Reflect.deleteProperty(navigator, 'onLine'))
+    await privateDraft(page)
+    await send.click()
+    await expect(page.locator('.receipt')).toBeVisible()
+    expect.soft(await page.locator('body').getAttribute('data-same-attempt')).toBe('true')
+    expect(feedback).toBe(copy.en.unknown)
+  })
+}
+
+test('conflict keeps the key until the provider refusal is confirmed', async ({ page }) => {
+  await page.addInitScript(() => {
+    const real = window.fetch
+    const keys: string[] = []
+    window.fetch = async (input, init) => {
+      if (input !== '/api/contact') return real(input, init)
+      keys.push(new Headers(init?.headers).get('Idempotency-Key')!)
+      if (keys.length === 1) return Response.json({ code: 'conflict' }, { status: 409 })
+      if (keys.length === 2) return Response.json({ code: 'rejected' }, { status: 502 })
+      document.body.dataset.correctRetry = String(
+        keys.length === 3 && keys[0] === keys[1] && keys[1] !== keys[2],
+      )
+      return Response.json({ code: 'sent' })
+    }
+  })
+  await page.goto('/#contact')
+  await fill(page)
+  const submit = page.locator('#review')
+  await submit.click()
+  await expect(page.locator('.line p')).toHaveText(copy.uk.unknown)
+  await submit.click()
+  await expect(page.locator('.line p')).toHaveText(copy.uk.failed)
+  await submit.click()
+  await expect(page.locator('.receipt')).toBeVisible()
+  await expect(page.locator('body')).toHaveAttribute('data-correct-retry', 'true')
+})
