@@ -143,6 +143,9 @@ for (const [mode, status, state, calls] of [
   ['write', 202, 'pending', 1],
   ['zero', 202, 'pending', 1],
   ['lost', 202, 'sent', 1],
+  ['uncertain-write', 202, 'sent', 1],
+  ['missing-readback', 202, 'pending', 0],
+  ['unconfirmed', 202, 'pending', 0],
 ]) {
   test('delivery failure at ' + mode, async ({ server }) => {
     const key = randomUUID()
@@ -400,3 +403,90 @@ browserTest(
     expect(states(server)).toEqual({ sent: 1 })
   },
 )
+
+for (const intermediate of ['disabled', 'lost']) {
+  browserTest(
+    'browser returns to an uncertain draft after another ' + intermediate + ' submission',
+    async ({ server, page }) => {
+      const submit = await compose(server, page, 'uk')
+      server.setup.fault = 'lost'
+      const feedback = page.locator('.line p')
+      await submit.click()
+      await expect(feedback).toHaveText(await feedback.getAttribute('data-unknown'))
+      await page.locator('#note').fill('changed draft')
+      server.setup.enabled = intermediate !== 'disabled'
+      await submit.click()
+      await expect(feedback).toHaveText(
+        await feedback.getAttribute(intermediate === 'disabled' ? 'data-failed' : 'data-unknown'),
+      )
+      server.setup.enabled = true
+      server.setup.fault = undefined
+      await page.locator('#note').fill('')
+      await page.locator('#reach').fill('')
+      expect(
+        await page.evaluate(() => [
+          globalThis.sessionStorage.length,
+          globalThis.localStorage.length,
+        ]),
+      ).toEqual([0, 0])
+      await page.locator('.language').click()
+      await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+      await page.locator('#reach').fill(sample.replyTo)
+      await page.locator('#note').fill(' ' + sample.message + ' ')
+      const retry = page.waitForRequest((r) => r.method() === 'POST')
+      await submit.click()
+      const final = await retry
+      await expect(page.locator('.receipt')).toBeVisible()
+      expect.soft(server.calls.length).toBe(intermediate === 'disabled' ? 1 : 2)
+      expect.soft(final.headers()['idempotency-check']).toBe('1')
+      expect(final.postDataJSON().locale).toBe('uk')
+    },
+  )
+}
+
+test('equivalent IPv6 representations share one source quota', async ({ server }) => {
+  server.setup.source = '2001:db8::1'
+  for (let i = 0; i < 5; i++) expect((await send(server))[0]).toBe(200)
+  server.setup.source = '2001:0DB8:0:0:0:0:0:1'
+  expect((await send(server))[0]).toBe(429)
+  expect(server.calls.length).toBe(5)
+})
+
+test('IPv4 and its mapped IPv6 form share the same quota', async ({ server }) => {
+  server.setup.source = '192.0.2.1'
+  for (let i = 0; i < 5; i++) expect((await send(server))[0]).toBe(200)
+  server.setup.source = '::ffff:192.0.2.1'
+  expect((await send(server))[0]).toBe(429)
+  expect(server.calls.length).toBe(5)
+})
+
+test('parallel changes of payload cannot steal a reservation or its confirmation', async ({
+  server,
+}) => {
+  server.mode('slow')
+  const key = randomUUID()
+  const versions = [
+    sample,
+    { ...sample, topic: 'project' },
+    { ...sample, message: 'different' },
+    { ...sample, replyTo: '@other' },
+    { ...sample, locale: 'en' },
+  ]
+  const results = await Promise.all(versions.map((value) => send(server, key, value)))
+  expect(results.filter(([status]) => status === 200)).toHaveLength(1)
+  expect(results.filter(([status]) => status === 409)).toHaveLength(4)
+  for (const [i, value] of versions.entries())
+    expect(await send(server, key, value, check)).toEqual(results[i])
+  expect(server.calls).toHaveLength(1)
+  expect(states(server)).toEqual({ sent: 1 })
+})
+
+test('a request arriving late from the previous bucket still shares the last slot', async ({
+  server,
+}) => {
+  server.setup.offset = 3000 - (Date.now() % 600000)
+  for (let i = 0; i < 5; i++) expect((await send(server))[0]).toBe(200)
+  server.setup.offset -= 6000
+  expect((await send(server))[0]).toBe(429)
+  expect(server.calls).toHaveLength(5)
+})

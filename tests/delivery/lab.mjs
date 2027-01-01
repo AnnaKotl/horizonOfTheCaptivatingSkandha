@@ -2,7 +2,16 @@ import { spawn, execFileSync } from 'node:child_process'
 import { createServer } from 'node:http'
 import { once } from 'node:events'
 import { randomBytes } from 'node:crypto'
-import { cpSync, mkdtempSync, readFileSync, writeFileSync, rmSync, mkdirSync } from 'node:fs'
+import {
+  readdirSync,
+  existsSync,
+  cpSync,
+  mkdtempSync,
+  readFileSync,
+  writeFileSync,
+  rmSync,
+  mkdirSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
@@ -23,6 +32,7 @@ export async function lab() {
     PATH: process.env.PATH,
     HOME: cwd,
     CI: 'true',
+    X_LOCAL_OBSERVABILITY: 'false',
     WRANGLER_SEND_METRICS: 'false',
     WRANGLER_LOG_PATH: join(cwd, 'logs'),
   }
@@ -150,11 +160,36 @@ export async function lab() {
     await stop()
     stub.closeAllConnections()
     stub.close()
-    rmSync(cwd, { recursive: true, force: true })
-    assert(
-      ![token, secret, 'fixture_marker', '@synthetic_user'].some((x) => logs.includes(x)),
-      'Private value in emulator output',
-    )
+    try {
+      const privateValues = [token, secret, 'fixture_marker', '@synthetic_user']
+      const checkLog = (text) =>
+        assert(!privateValues.some((x) => text.includes(x)), 'Private value in emulator output')
+      checkLog(logs)
+      const state = join(cwd, 'state')
+      const files = existsSync(state)
+        ? readdirSync(state, { recursive: true, withFileTypes: true })
+        : []
+      let inspected = false
+      for (const file of files) {
+        if (!file.isFile()) continue
+        const path = join(file.parentPath, file.name)
+        assert(!path.includes('wobs-trace-store'), 'Unexpected local traces')
+        if (path.includes('miniflare-D1DatabaseObject')) {
+          const bytes = readFileSync(path)
+          if (bytes.includes('contact_attempts')) inspected = true
+          assert(!privateValues.some((x) => bytes.includes(x)), 'Private value in local D1')
+        }
+      }
+      if (records.length) assert(inspected, 'Could not locate the local D1 schema for inspection')
+      const directory = env.WRANGLER_LOG_PATH
+      if (existsSync(directory)) {
+        for (const file of readdirSync(directory, { recursive: true, withFileTypes: true })) {
+          if (file.isFile()) checkLog(readFileSync(join(file.parentPath, file.name), 'utf8'))
+        }
+      }
+    } finally {
+      rmSync(cwd, { recursive: true, force: true })
+    }
   }
   try {
     cpSync('dist', join(cwd, 'dist'), { recursive: true })

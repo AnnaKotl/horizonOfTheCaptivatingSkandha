@@ -1,3 +1,4 @@
+import { readJson } from './input.ts'
 import type { Inquiry } from '../domain/contact.ts'
 
 export type Transport = (url: string, options: RequestInit) => Promise<Response>
@@ -22,31 +23,45 @@ export async function notify(
   timeout = 5500,
 ) {
   const controller = new AbortController()
-  const timer = setTimeout(() => controller.abort(), timeout)
+  let timer: ReturnType<typeof setTimeout> | null = null
+  const deadline = new Promise<undefined>((resolve) => {
+    timer = setTimeout(() => {
+      controller.abort()
+      resolve(undefined)
+    }, timeout)
+  })
   try {
-    const response = await post('https://api.telegram.org/bot' + recipient.token + '/sendMessage', {
-      method: 'POST',
-      // Compatibility date 2026-12-01 does not support redirect: error.
-      redirect: 'manual',
-      signal: controller.signal,
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        chat_id: recipient.chat,
-        text: compose(value),
-        link_preview_options: { is_disabled: true },
+    const response = await Promise.race([
+      deadline,
+      post('https://api.telegram.org/bot' + recipient.token + '/sendMessage', {
+        method: 'POST',
+        // Compatibility date 2026-12-01 does not support redirect: error.
+        redirect: 'manual',
+        signal: controller.signal,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          chat_id: recipient.chat,
+          text: compose(value),
+          link_preview_options: { is_disabled: true },
+        }),
       }),
-    })
-    if (!/^application\/json(?:;|$)/i.test(response.headers.get('Content-Type') ?? ''))
+    ])
+    if (!response) return 'unknown'
+    if (!/^application\/json(?:;|$)/i.test(response.headers.get('Content-Type') ?? '')) {
+      void response.body?.cancel().catch(() => {})
       return 'unknown'
-    const body = await response.json<{
+    }
+    const input = await readJson(response, 32768, controller.signal)
+    if (controller.signal.aborted || typeof input === 'number') return 'unknown'
+    const body = input.data as {
       ok?: boolean
       error_code?: number
       result?: { message_id?: number; chat?: { id?: number; type?: string } }
-    }>()
-    if (controller.signal.aborted) return 'unknown'
+    }
     if (
       response.status === 200 &&
       body?.ok === true &&
+      !('error_code' in body) &&
       Number.isSafeInteger(body.result?.message_id) &&
       Number(body.result?.message_id) > 0 &&
       body.result?.chat?.type === 'private' &&
@@ -58,6 +73,7 @@ export async function notify(
       response.status >= 400 &&
       response.status < 500 &&
       body?.ok === false &&
+      !('result' in body) &&
       body.error_code === response.status
     )
       return 'failed'

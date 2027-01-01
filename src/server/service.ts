@@ -9,17 +9,45 @@ export async function deliver(
   id: string,
   value: Inquiry,
   checking: boolean,
+  start: number,
 ) {
-  const start = config.now()
-  const attempt = await reserve(config.db, config.secret, source, id, value, start, checking)
-  if (typeof attempt !== 'function') return attempt
+  // D1 operations cannot be cancelled. A late commit is resolved by a read-only check.
+  let timer: ReturnType<typeof setTimeout> | null = null
+  let expired = false
+  const remaining = 9000 - (config.now() - start)
+  if (remaining <= 0) return 'unknown'
+  const deadline = new Promise<'unknown'>((resolve) => {
+    timer = setTimeout(() => {
+      expired = true
+      resolve('unknown')
+    }, remaining)
+  })
   try {
-    const remaining = Math.min(5500, 7500 - (config.now() - start))
-    const state =
-      remaining > 0 ? await notify(value, config.recipient, config.post, remaining) : 'unknown'
-    return await attempt(state)
-  } catch {
-    // A failed final write leaves the claim intact. Never repeat the outbound call.
-    return 'unknown' as const
+    return await Promise.race([deadline, run()])
+  } finally {
+    clearTimeout(timer)
+  }
+
+  async function run() {
+    const attempt = await reserve(
+      config.db,
+      config.secret,
+      source,
+      id,
+      value,
+      config.now(),
+      checking,
+    )
+    if (expired) return 'unknown' as const
+    if (typeof attempt !== 'function') return attempt
+    try {
+      const remaining = Math.min(5500, 7500 - (config.now() - start))
+      const state =
+        remaining > 0 ? await notify(value, config.recipient, config.post, remaining) : 'unknown'
+      return await attempt(state)
+    } catch {
+      // A failed final write leaves the claim intact. Never repeat the outbound call.
+      return 'unknown' as const
+    }
   }
 }

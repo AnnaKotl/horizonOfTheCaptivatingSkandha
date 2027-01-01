@@ -18,7 +18,11 @@ export default defineConfig({
     command: 'npm run preview',
     url: baseURL,
     reuseExistingServer: false,
-    env: { WRANGLER_SEND_METRICS: 'false', WRANGLER_HIDE_BANNER: 'true' },
+    env: {
+      X_LOCAL_OBSERVABILITY: 'false',
+      WRANGLER_SEND_METRICS: 'false',
+      WRANGLER_HIDE_BANNER: 'true',
+    },
     timeout: 30_000,
   },
 })

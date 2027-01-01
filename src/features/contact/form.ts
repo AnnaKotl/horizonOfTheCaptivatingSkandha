@@ -1,21 +1,16 @@
 import { pulseOnEntry } from '../../browser/pulse'
 import type { Motion } from '../../browser/motion'
-import { isTopic, limits, parseInquiry, type Inquiry, type Topic } from '../../domain/contact'
-import { send, type Result } from './delivery'
+import { isTopic, limits, parseInquiry, type Topic } from '../../domain/contact'
+import { send, type Attempts, type Result } from './delivery'
 import { streams } from './receipt'
 
 const marker = 'relief:sent'
-interface Attempt {
-  key: string
-  value: Inquiry
-}
-
 export interface Draft {
   topic?: Topic
   replyTo?: string
   message?: string
   height?: string
-  attempt?: Attempt | undefined
+  attempts?: Attempts
   pending?: Promise<Result> | undefined
   status?: Result | undefined
   invalid?: boolean
@@ -106,7 +101,10 @@ export function mount(root: HTMLElement, motion: Motion, draft: Draft) {
     return parsed
   }
   function changed() {
-    root.toggleAttribute('data-draft', !!(draft.topic || reply.value || note.value))
+    root.toggleAttribute(
+      'data-draft',
+      !!(draft.topic || reply.value || note.value || draft.attempts?.size),
+    )
     draft.replyTo = reply.value
     draft.message = note.value
     status.textContent = ''
@@ -187,7 +185,7 @@ export function mount(root: HTMLElement, motion: Motion, draft: Draft) {
     form.reset()
     delete draft.replyTo
     delete draft.message
-    draft.attempt = undefined
+    draft.attempts?.clear()
     streams(receipt, motion)
   }
   function busy(value: boolean) {
@@ -213,7 +211,6 @@ export function mount(root: HTMLElement, motion: Motion, draft: Draft) {
     if (signal.aborted) return
     draft.pending = undefined
     draft.status = result
-    if (result !== 'unknown') draft.attempt = undefined
     busy(false)
     render(result, true)
   }
@@ -230,24 +227,11 @@ export function mount(root: HTMLElement, motion: Motion, draft: Draft) {
       return
     }
     const { value } = parsed
-    const old = draft.attempt?.value
-    const checking =
-      !!old &&
-      value.replyTo === old.replyTo &&
-      value.message === old.message &&
-      value.topic === old.topic
-    if (!checking) {
-      if (!crypto.randomUUID) {
-        render('failed', true)
-        return
-      }
-      draft.attempt = { key: crypto.randomUUID(), value }
-    }
     // WebKit can leave focus on the section after pointer submission.
     submit.focus({ preventScroll: true })
     ping()
-    const attempt = draft.attempt!
-    draft.pending = send(attempt.value, attempt.key, checking)
+    draft.attempts ??= new Map()
+    draft.pending = send(value, draft.attempts)
     void wait(draft.pending)
   }
   reply.value = draft.replyTo ?? ''
@@ -255,7 +239,10 @@ export function mount(root: HTMLElement, motion: Motion, draft: Draft) {
   note.style.height = draft.height ?? ''
   choose()
   tally()
-  root.toggleAttribute('data-draft', !!(draft.topic || reply.value || note.value))
+  root.toggleAttribute(
+    'data-draft',
+    !!(draft.topic || reply.value || note.value || draft.attempts?.size),
+  )
   card.inert = false
   if (draft.pending) void wait(draft.pending)
   else if (draft.status) render(draft.status, false)

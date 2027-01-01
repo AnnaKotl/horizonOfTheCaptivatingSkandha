@@ -170,3 +170,157 @@ test('strict acknowledgment, ambiguous responses, exceptions and no implicit rep
     assert.equal(calls, 1)
   }
 })
+
+const ack = { ok: true, result: { message_id: 1, chat: { type: 'private', id: 123456 } } }
+for (const [name, response] of [
+  ['contradictory success', () => Response.json({ ...ack, error_code: 400 })],
+  [
+    'contradictory rejection',
+    () => Response.json({ ...ack, ok: false, error_code: 400 }, { status: 400 }),
+  ],
+  ['oversized acknowledgment', () => Response.json({ ...ack, extra: 'a'.repeat(65536) })],
+  [
+    'invalid UTF-8',
+    () =>
+      new Response(
+        Buffer.concat([
+          Buffer.from('{"x":"'),
+          Buffer.from([255]),
+          Buffer.from('",' + JSON.stringify(ack).slice(1)),
+        ]),
+        { headers: { 'Content-Type': 'application/json' } },
+      ),
+  ],
+]) {
+  test('does not settle ' + name, async () => {
+    assert.equal(await notify(data, chat, async () => response()), 'unknown')
+  })
+}
+
+test('a stalled provider body is cancelled at the deadline', async () => {
+  let cancelled = false
+  const response = new Response(
+    new globalThis.ReadableStream({
+      cancel() {
+        cancelled = true
+      },
+    }),
+    { headers: { 'Content-Type': 'application/json' } },
+  )
+  const result = await Promise.race([
+    notify(data, chat, async () => response, 20),
+    new Promise((resolve) => globalThis.setTimeout(() => resolve('hung'), 250)),
+  ])
+  assert.equal(result, 'unknown')
+  assert(cancelled)
+})
+
+test('a stalled upload cannot reserve or tie up a handler indefinitely', async () => {
+  let cancelled = false
+  const body = new globalThis.ReadableStream({
+    cancel() {
+      cancelled = true
+    },
+  })
+  assert.equal(
+    await Promise.race([
+      readBody(request({}, body), 20),
+      new Promise((resolve) => globalThis.setTimeout(() => resolve('hung'), 250)),
+    ]),
+    408,
+  )
+  assert(cancelled)
+})
+
+test('rejects a malformed platform address before body parsing', async () => {
+  for (const ip of ['ab', ':::', '999.1.1.1', '127.1', '192.0.2.1:1234']) {
+    const res = await active({ request: request({ 'CF-Connecting-IP': ip }, '{'), env })
+    assert.equal(res.status, 503)
+  }
+})
+
+test('message controls cannot create unquoted lines or erase content', () => {
+  for (const message of [
+    'a\u0085Тема: vacancy',
+    'a\u000bКонтакт: x',
+    'a\ftext',
+    'a\btext',
+    'a\x1Btext',
+    'a\x7Ftext',
+    '\uFE0F',
+  ]) {
+    assert(parseInquiry({ ...data, message }).fields?.message)
+  }
+  assert(parseInquiry({ ...data, message: 'a\r\n\t🚀 👩‍💻' }).value)
+})
+
+test('a truncated upload and a disconnect do not reach storage', async () => {
+  const a = request({ 'Content-Length': '4096' })
+  assert.equal((await active({ request: a, env })).status, 400)
+  const controller = new globalThis.AbortController()
+  const b = new Request(request(), { signal: controller.signal })
+  controller.abort()
+  assert.equal((await active({ request: b, env })).status, 408)
+})
+
+test('the adapter deadline also bounds an unresponsive transport', async () => {
+  const result = await Promise.race([
+    notify(data, chat, () => new Promise(() => {}), 20),
+    new Promise((resolve) => globalThis.setTimeout(() => resolve('hung'), 250)),
+  ])
+  assert.equal(result, 'unknown')
+})
+
+for (const step of ['reserve', 'check', 'update']) {
+  test('a stalled D1 ' + step + ' returns unknown before the browser deadline', async (t) => {
+    t.mock.timers.enable({ apis: ['setTimeout'] })
+    const started = Promise.withResolvers()
+    const gate = Promise.withResolvers()
+    const stall = () => {
+      started.resolve()
+      return gate.promise
+    }
+    let row
+    const claimed = () => [
+      { success: true, meta: { changes: 1 } },
+      { success: true, results: [row] },
+      { success: true },
+    ]
+    const db = {
+      prepare: (sql) => ({
+        bind(...args) {
+          if (sql.includes('INSERT INTO'))
+            row = { fingerprint: args[1], created_ms: args[3], state: 'pending' }
+          return this
+        },
+        first: stall,
+        run: stall,
+      }),
+      batch: step === 'reserve' ? stall : async () => claimed(),
+    }
+    let calls = 0,
+      now = 0
+    const handler = createContact({
+      now: () => now,
+      post: async () => {
+        calls++
+        return Response.json(ack)
+      },
+    })
+    const response = handler({
+      request: request(step === 'check' ? { 'Idempotency-Check': '1' } : {}),
+      env: { ...env, DB: db },
+    })
+    await started.promise
+    now = 9100
+    t.mock.timers.tick(now)
+    const result = await Promise.race([
+      response,
+      new Promise((resolve) => globalThis.setImmediate(() => resolve(null))),
+    ])
+    gate.resolve(step === 'reserve' ? claimed() : { success: true, meta: { changes: 1 } })
+    await response
+    assert.equal(result?.status, 202)
+    assert.equal(calls, step === 'update' ? 1 : 0)
+  })
+}

@@ -31,6 +31,7 @@ try {
       stdio: 'pipe',
     },
   )
+  assert.deepEqual(readdirSync('functions', { recursive: true }).sort(), ['api', 'api/contact.ts'])
   const bundle = readFileSync(join(dir, 'index.js'), 'utf8')
   const manifest = JSON.parse(readFileSync(join(dir, 'bundle-meta.json'), 'utf8'))
   const modules = Object.keys(manifest.inputs)

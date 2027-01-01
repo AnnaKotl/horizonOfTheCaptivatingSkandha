@@ -58,6 +58,7 @@ export async function onRequest(ctx) {
                     .run()
                 const result = await measureSQL(stmt.run())
                 if (setup.fault === 'lost') throw Error()
+                if (setup.fault === 'uncertain-write') return { ...result, success: false }
                 record(result)
                 return result
               },
@@ -72,6 +73,8 @@ export async function onRequest(ctx) {
         entries.push({ stmt: db.prepare("INSERT INTO contact_attempts (state) VALUES ('broken')") })
       const results = await measureSQL(db.batch(entries.map((e) => e.stmt)))
       if (setup.fault === 'reserved') throw Error()
+      if (setup.fault === 'missing-readback') results[1].results = []
+      if (setup.fault === 'unconfirmed') results[0].success = false
       results.forEach(record)
       return results
     },

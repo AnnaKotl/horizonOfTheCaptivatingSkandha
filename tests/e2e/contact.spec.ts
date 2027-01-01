@@ -386,3 +386,39 @@ test('conflict keeps the key until the provider refusal is confirmed', async ({ 
   await expect(page.locator('.receipt')).toBeVisible()
   await expect(page.locator('body')).toHaveAttribute('data-correct-retry', 'true')
 })
+
+test('ambiguous HTTP responses cannot release a key or produce a false receipt', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const real = window.fetch
+    let n = 0
+    let key: string | null = null
+    window.fetch = async (input, init) => {
+      if (input !== '/api/contact') return real(input, init)
+      const headers = new Headers(init?.headers)
+      if (!n) key = headers.get('Idempotency-Key')
+      else if (
+        !key ||
+        key !== headers.get('Idempotency-Key') ||
+        headers.get('Idempotency-Check') !== '1'
+      )
+        document.body.dataset.repeat = 'true'
+      n++
+      if (n === 1) return new Response('error', { status: 429 })
+      if (n === 2) return Response.json({ code: 'rejected', field: 'message' }, { status: 502 })
+      if (n === 3) return Response.json({ code: 'sent', field: 'message' })
+      return Response.json({ code: 'sent' })
+    }
+  })
+  await page.goto('/#contact')
+  await fill(page)
+  for (let i = 0; i < 3; i++) {
+    await page.locator('#review').click()
+    await expect(page.locator('.line p')).toHaveText(copy.uk.unknown, { timeout: 1500 })
+    await privateDraft(page)
+  }
+  await page.locator('#review').click()
+  await expect(page.locator('.receipt')).toBeVisible()
+  await expect(page.locator('body')).not.toHaveAttribute('data-repeat', 'true')
+})

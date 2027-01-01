@@ -58,8 +58,8 @@ export function parseInquiry(input: unknown) {
         ? 'invalid'
         : undefined,
     message:
-      !/[^\s\p{Cf}\p{Cc}]/u.test(message) ||
-      message.includes('\0') ||
+      !/[^\s\p{Cf}\p{Cc}\p{Default_Ignorable_Code_Point}]/u.test(message) ||
+      /[\p{Cc}]/u.test(message.replace(/[\t\r\n]/g, '')) ||
       /[\p{Cs}\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/u.test(message) ||
       message.length > limits.message
         ? 'invalid'

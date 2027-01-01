@@ -1,6 +1,6 @@
 import { parseInquiry } from '../../src/domain/contact.ts'
 import { settings, type Bindings, type Runtime } from '../../src/server/config.ts'
-import { readBody, ingress } from '../../src/server/input.ts'
+import { readBody, ingress, sourceAddress } from '../../src/server/input.ts'
 import { deliver } from '../../src/server/service.ts'
 
 const keyPattern = /^[\da-f]{8}-[\da-f]{4}-4[\da-f]{3}-[89ab][\da-f]{3}-[\da-f]{12}$/
@@ -31,7 +31,8 @@ export function createContact(runtime?: Runtime): PagesFunction<Bindings> {
       request.headers.get('Origin') !== config.origin
     )
       return reply(403, 'invalid')
-    if (!admit(config.now())) return reply(429, 'failed')
+    const start = config.now()
+    if (!admit(start)) return reply(429, 'failed')
     if (
       !/^application\/json(?:\s*;\s*charset\s*=\s*(?:utf-8|"utf-8"))?$/i.test(
         request.headers.get('Content-Type') ?? '',
@@ -42,15 +43,15 @@ export function createContact(runtime?: Runtime): PagesFunction<Bindings> {
     const id = request.headers.get('Idempotency-Key') ?? ''
     const check = request.headers.get('Idempotency-Check')
     if (!keyPattern.test(id) || (check !== null && check !== '1')) return reply(400, 'invalid')
-    const source = request.headers.get('CF-Connecting-IP')
-    if (!source || !/^[\da-f:.]{2,45}$/i.test(source)) return reply(503, 'failed')
+    const source = sourceAddress(request.headers.get('CF-Connecting-IP'))
+    if (!source) return reply(503, 'failed')
     const input = await readBody(request)
     if (typeof input === 'number') return reply(input, 'invalid')
     const parsed = parseInquiry(input.data)
     if (!parsed) return reply(400, 'invalid')
     if (parsed.fields) return reply(422, 'invalid', parsed.fields.replyTo ? 'replyTo' : 'message')
     try {
-      const state = await deliver(config, source, id, parsed.value, check === '1')
+      const state = await deliver(config, source, id, parsed.value, check === '1', start)
       switch (state) {
         case 'limited':
           return reply(429, 'failed')

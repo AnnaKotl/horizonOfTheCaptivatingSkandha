@@ -41,7 +41,8 @@ export async function reserve(
     .prepare('SELECT fingerprint,state,created_ms FROM contact_attempts WHERE id=?')
     .bind(id)
   const previous = (row: Row | null | undefined) => {
-    if (!row || row.created_ms <= now - lifetime) return 'unknown'
+    if (!row || !Number.isSafeInteger(row.created_ms) || row.created_ms <= now - lifetime)
+      return 'unknown'
     return row.fingerprint === fingerprint ? row.state : 'conflict'
   }
   // A status check is read-only, including after expiry or a missing reservation.
@@ -49,7 +50,8 @@ export async function reserve(
 
   const bucket = Math.floor(now / windowMs)
   const tag = (n: number) => sign('source:v1', n, source)
-  const [current, prior] = await Promise.all([tag(bucket), tag(bucket - 1)])
+  // A request stamped just before rollover can reach D1 after newer requests.
+  const [current, prior, next] = await Promise.all([tag(bucket), tag(bucket - 1), tag(bucket + 1)])
   const insert = db
     .prepare(
       `
@@ -57,12 +59,12 @@ export async function reserve(
     SELECT ?1,?2,?3,?4,'pending'
     WHERE NOT EXISTS (SELECT 1 FROM contact_attempts WHERE id=?1)
       AND NOT EXISTS (SELECT 1 FROM contact_attempts
-        WHERE source_tag IN (?3,?5) AND created_ms > ?6 LIMIT 1 OFFSET 4)
+        WHERE source_tag IN (?3,?5,?7) AND created_ms > ?6 LIMIT 1 OFFSET 4)
       AND NOT EXISTS (SELECT 1 FROM contact_attempts
         WHERE created_ms > ?6 LIMIT 1 OFFSET 29)
   `,
     )
-    .bind(id, fingerprint, current, now, prior, now - windowMs)
+    .bind(id, fingerprint, current, now, prior, now - windowMs, next)
   const cleanup = db
     .prepare(
       `DELETE FROM contact_attempts WHERE id IN (
@@ -71,11 +73,18 @@ export async function reserve(
     )
     .bind(now - lifetime)
   // Observe a stale key before cleanup. A zero-change INSERT is not a rollback.
-  const [claimed, read] = await db.batch<Row>([insert, lookup, cleanup])
-  if (claimed?.meta.changes !== 1) {
-    const found = read?.results[0]
-    return found ? previous(found) : 'limited'
-  }
+  const [claimed, read, cleaned] = await db.batch<Row>([insert, lookup, cleanup])
+  if (!claimed?.success || !read?.success || !cleaned?.success) return 'unknown'
+  const found = read.results[0]
+  if (claimed.meta.changes === 0) return found ? previous(found) : 'limited'
+  // Reuse the batch readback before allowing any external side effect.
+  if (
+    claimed.meta.changes !== 1 ||
+    read.results.length !== 1 ||
+    found?.created_ms !== now ||
+    previous(found) !== 'pending'
+  )
+    return 'unknown'
   return async (state: Exclude<State, 'pending'>) => {
     const result = await db
       .prepare(
@@ -84,6 +93,6 @@ export async function reserve(
       )
       .bind(state, id, fingerprint, now)
       .run()
-    return result.meta.changes === 1 ? state : 'unknown'
+    return result.success && result.meta.changes === 1 ? state : 'unknown'
   }
 }
