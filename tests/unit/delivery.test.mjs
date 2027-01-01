@@ -324,3 +324,35 @@ for (const step of ['reserve', 'check', 'update']) {
     assert.equal(calls, step === 'update' ? 1 : 0)
   })
 }
+
+for (const stage of ['reserve', 'final']) {
+  test('a non-boolean D1 acknowledgement cannot confirm ' + stage, async () => {
+    let row,
+      calls = 0
+    const db = {
+      prepare: (sql) => ({
+        bind(...args) {
+          if (sql.includes('INSERT INTO'))
+            row = { fingerprint: args[1], created_ms: args[3], state: 'pending' }
+          return this
+        },
+        run: async () => ({ success: 'false', meta: { changes: 1 } }),
+      }),
+      batch: async () => [
+        { success: stage === 'reserve' ? 'false' : true, meta: { changes: 1 } },
+        { success: true, results: [row] },
+        { success: true },
+      ],
+    }
+    const handler = createContact({
+      now: Date.now,
+      post: async () => {
+        calls++
+        return Response.json(ack)
+      },
+    })
+    const response = await handler({ request: request({}), env: { ...env, DB: db } })
+    assert.equal(response.status, 202)
+    assert.equal(calls, stage === 'reserve' ? 0 : 1)
+  })
+}

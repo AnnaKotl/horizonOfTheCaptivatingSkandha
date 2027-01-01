@@ -10,6 +10,7 @@ export async function deliver(
   value: Inquiry,
   checking: boolean,
   start: number,
+  onConfirmed?: (locale: Inquiry['locale'], at: number) => void,
 ) {
   // D1 operations cannot be cancelled. A late commit is resolved by a read-only check.
   let timer: ReturnType<typeof setTimeout> | null = null
@@ -44,7 +45,15 @@ export async function deliver(
       const remaining = Math.min(5500, 7500 - (config.now() - start))
       const state =
         remaining > 0 ? await notify(value, config.recipient, config.post, remaining) : 'unknown'
-      return await attempt(state)
+      const saved = await attempt(state)
+      if (saved === 'sent' && !expired) {
+        try {
+          onConfirmed?.(value.locale, config.now())
+        } catch {
+          /* The confirmed write is authoritative. */
+        }
+      }
+      return saved
     } catch {
       // A failed final write leaves the claim intact. Never repeat the outbound call.
       return 'unknown' as const

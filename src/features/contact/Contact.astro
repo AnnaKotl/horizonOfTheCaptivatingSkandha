@@ -27,11 +27,12 @@ interface Props {
     | 'translationFailed',
     string
   >
+  policy: { href: string; label: string }
   email: string
   channels: { name: string; href: string; handle: string }[]
   topics: { id: Topic; color: string; label: string; question: string; hint: string }[]
 }
-const { text, email, channels, topics } = Astro.props
+const { policy, text, email, channels, topics } = Astro.props
 const [mailbox, domain] = email.split('@')
 const prompts = [{ id: '', question: text.question, hint: text.hint }, ...topics]
 ---
@@ -44,7 +45,7 @@ const prompts = [{ id: '', question: text.question, hint: text.hint }, ...topics
         <p>{text.message}</p>
         <address class="contacts not-italic">
           <div class="mail">
-            <a href={'mailto:' + email}>
+            <a data-channel="Email" href={'mailto:' + email}>
               <span>Email</span>
               <b>
                 {mailbox}@<wbr />
@@ -67,7 +68,7 @@ const prompts = [{ id: '', question: text.question, hint: text.hint }, ...topics
             </button>
           </div>
           {channels.map(({ name, href, handle }) => (
-            <a href={href} target="_blank" rel="noreferrer">
+            <a data-channel={name} href={href} target="_blank" rel="noreferrer">
               <span>{name}</span>
               {handle}
               <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none">
@@ -76,6 +77,9 @@ const prompts = [{ id: '', question: text.question, hint: text.hint }, ...topics
             </a>
           ))}
         </address>
+        <a class="policy-link" href={policy.href} rel="noopener noreferrer" target="_blank">
+          {policy.label}
+        </a>
         <div class="copy-result" role="status" data-copied={text.copied}></div>
       </div>
       <div id="inquiry" inert>

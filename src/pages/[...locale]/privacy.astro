@@ -1,0 +1,73 @@
+---
+import { alternate, home, locales, localeSegment, privacy, type Locale } from '../../domain/routes'
+import { copy, profile } from '../../content/profile'
+import { privacyCopy } from '../../content/privacy'
+import Page from '../../layouts/Page.astro'
+export const getStaticPaths = () =>
+  locales.map((locale) => ({ params: { locale: localeSegment(locale) }, props: { locale } }))
+interface Props {
+  locale: Locale
+}
+const { locale } = Astro.props
+const other = alternate(locale)
+const text = privacyCopy[locale]
+---
+
+<Page {locale} subject="privacy" skip={copy[locale].skip}>
+  <article class="policy mx-auto px-6">
+    <nav class="flex flex-wrap items-center justify-between gap-4 font-display">
+      <a href={home(locale)}>{copy[locale].name}</a>
+      <a href={privacy(other)} hreflang={other} lang={other}>
+        {other === 'uk' ? 'Українська' : 'English'}
+      </a>
+    </nav>
+    <h1 class="font-display font-medium">{text.title}</h1>
+    {text.sections.map(([heading, body]) => (
+      <section>
+        <h2 class="font-display font-medium">{heading}</h2>
+        <p>{body}</p>
+      </section>
+    ))}
+    <a href={'mailto:' + profile.email}>{profile.email}</a>
+    <div class="mt-12 border-t border-white/20 pt-5">
+      <a href={home(locale) + '#contact'}>{text.back}</a>
+    </div>
+  </article>
+</Page>
+<style>
+  .policy {
+    max-width: 48rem;
+    padding-block: clamp(1rem, 4vw, 3rem) 5rem;
+    font-size: clamp(1rem, 2vw, 1.25rem);
+    line-height: 1.55;
+  }
+  h1 {
+    margin-block: clamp(3rem, 8vw, 6rem) 2rem;
+    font-size: clamp(2.75rem, 9vw, 5.75rem);
+    line-height: 1.05;
+    letter-spacing: -0.06em;
+  }
+  h2 {
+    margin-block: 2em 0.55em;
+    letter-spacing: -0.035em;
+    font-size: 1.4em;
+    line-height: 1.2;
+  }
+  p {
+    color: #d0d4d8;
+  }
+  a {
+    display: inline-block;
+    color: var(--ice);
+    padding-block: 0.6em;
+    text-decoration: underline;
+    text-underline-offset: 0.22em;
+  }
+  nav a:first-child {
+    color: var(--paper);
+    text-decoration: none;
+  }
+  a:hover {
+    text-decoration-thickness: 2px;
+  }
+</style>

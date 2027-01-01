@@ -21,6 +21,7 @@ const links = [
     {links.map(({ name, href, icon }) => (
       <a
         href={href}
+        data-channel={name}
         aria-label={name}
         target={name !== 'Email' ? '_blank' : undefined}
         rel={name !== 'Email' ? 'noreferrer' : undefined}

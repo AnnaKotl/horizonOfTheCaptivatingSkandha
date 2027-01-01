@@ -36,10 +36,6 @@ const { locale, study, others } = Astro.props
 const text = copy[locale]
 ---
 
-<Portfolio
-  locale={locale}
-  slug={study.slug}
-  title={study.name + ' — ' + study.headline + ' · ' + text.name}
->
+<Portfolio locale={locale} subject={study}>
   <CaseStudy others={others} text={text} study={study} locale={locale} />
 </Portfolio>

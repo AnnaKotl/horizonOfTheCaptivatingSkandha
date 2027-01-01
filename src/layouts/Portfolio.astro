@@ -5,10 +5,10 @@ import Page from './Page.astro'
 import Header from '../ui/Header.astro'
 interface Props {
   locale: Locale
-  title: string
-  slug?: string
+  subject?: import('../content/discovery').Subject
 }
-const { locale, title, slug } = Astro.props
+const { locale, subject } = Astro.props
+const slug = subject?.slug
 const text = copy[locale],
   other = alternate(locale)
 const labels = {
@@ -20,7 +20,7 @@ const labels = {
 }
 ---
 
-<Page locale={locale} title={title} skip={text.skip}>
+<Page locale={locale} {...(subject ? { subject } : {})} skip={text.skip}>
   <Header
     slot="header"
     name={text.name}

@@ -1,6 +1,7 @@
 import { parseInquiry } from '../../src/domain/contact.ts'
 import { settings, type Bindings, type Runtime } from '../../src/server/config.ts'
-import { readBody, ingress, sourceAddress } from '../../src/server/input.ts'
+import { allowed, confirmed } from '../../src/server/metrics.ts'
+import { acceptsJson, readBody, ingress, sourceAddress } from '../../src/server/input.ts'
 import { deliver } from '../../src/server/service.ts'
 
 const keyPattern = /^[\da-f]{8}-[\da-f]{4}-4[\da-f]{3}-[89ab][\da-f]{3}-[\da-f]{12}$/
@@ -22,7 +23,7 @@ function reply(
 
 export function createContact(runtime?: Runtime): PagesFunction<Bindings> {
   const admit = ingress()
-  return async ({ request, env }) => {
+  return async ({ request, env, waitUntil }) => {
     if (request.method !== 'POST') return reply(405, 'invalid')
     const config = settings(env, runtime)
     if (!config) return reply(503, 'failed')
@@ -33,13 +34,7 @@ export function createContact(runtime?: Runtime): PagesFunction<Bindings> {
       return reply(403, 'invalid')
     const start = config.now()
     if (!admit(start)) return reply(429, 'failed')
-    if (
-      !/^application\/json(?:\s*;\s*charset\s*=\s*(?:utf-8|"utf-8"))?$/i.test(
-        request.headers.get('Content-Type') ?? '',
-      ) ||
-      request.headers.has('Content-Encoding')
-    )
-      return reply(415, 'invalid')
+    if (!acceptsJson(request)) return reply(415, 'invalid')
     const id = request.headers.get('Idempotency-Key') ?? ''
     const check = request.headers.get('Idempotency-Check')
     if (!keyPattern.test(id) || (check !== null && check !== '1')) return reply(400, 'invalid')
@@ -51,7 +46,26 @@ export function createContact(runtime?: Runtime): PagesFunction<Bindings> {
     if (!parsed) return reply(400, 'invalid')
     if (parsed.fields) return reply(422, 'invalid', parsed.fields.replyTo ? 'replyTo' : 'message')
     try {
-      const state = await deliver(config, source, id, parsed.value, check === '1', start)
+      let permitted = false
+      try {
+        permitted = !!allowed(env, runtime?.permit)
+      } catch {
+        /* Delivery remains independent. */
+      }
+      const state = await deliver(
+        config,
+        source,
+        id,
+        parsed.value,
+        check === '1',
+        start,
+        permitted
+          ? (locale, at) => {
+              const metrics = allowed(env, runtime?.permit)
+              if (metrics) confirmed(metrics.db, locale, at, waitUntil)
+            }
+          : undefined,
+      )
       switch (state) {
         case 'limited':
           return reply(429, 'failed')

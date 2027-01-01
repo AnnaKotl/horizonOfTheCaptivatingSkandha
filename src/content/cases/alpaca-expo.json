@@ -11,6 +11,10 @@
     "uk": "Від прототипу до інтерактивного портфоліо",
     "en": "From prototype to interactive portfolio"
   },
+  "description": {
+    "uk": "Як я розділила прототип Alpaca Expo на модулі, доопрацювала інтерактивні секції й підготувала сайт до запуску в команді Echocode.",
+    "en": "How I split the Alpaca Expo prototype into modules, refined its interactions and prepared the portfolio for launch at Echocode."
+  },
   "paragraphs": [
     {
       "kind": "contribution",

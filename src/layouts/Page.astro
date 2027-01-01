@@ -2,13 +2,17 @@
 import type { Locale } from '../domain/routes'
 import '../styles/site.css'
 
+import { settings, serialize } from '../domain/discovery'
+import { pageInfo, type Subject } from '../content/discovery'
 interface Props {
   locale: Locale
-  title: string
+  title?: string
+  subject?: Subject | 'privacy'
   skip: string
 }
 
-const { locale, title, skip } = Astro.props
+const { locale, title, skip, subject } = Astro.props
+const info = title ? undefined : pageInfo(locale, settings(process.env), subject)
 ---
 
 <!doctype html>
@@ -16,9 +20,21 @@ const { locale, title, skip } = Astro.props
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="robots" content="noindex, nofollow" />
+    <meta name="robots" content={info?.robots ?? 'noindex, nofollow'} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <title>{title}</title>
+    <title>{info?.title ?? title}</title>
+    {info && (
+      <>
+        <meta name="description" content={info.description} />
+        {info.links.map((link) => (
+          <link {...link} />
+        ))}
+        {Object.entries(info.og).map(([key, content]) => (
+          <meta property={'og:' + key} content={content} />
+        ))}
+        <script type="application/ld+json" is:inline set:html={serialize(info.graph)} />
+      </>
+    )}
   </head>
   <body class="bg-ink font-sans text-paper">
     <a

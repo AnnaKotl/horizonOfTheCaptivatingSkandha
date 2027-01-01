@@ -1,3 +1,4 @@
+import { readHead } from '../../browser/head'
 import { casePath, type Locale } from '../../domain/routes'
 import type { Selection } from './gallery'
 
@@ -29,7 +30,7 @@ export async function fetchStudy(locale: Locale, slug: string, signal: AbortSign
     next.textContent = heading.textContent
     heading.replaceWith(next)
   }
-  return { root, title }
+  return { root, applyHead: readHead(page.content, locale, slug) }
 }
 
 export function selectFrame(root: HTMLElement, selected?: Selection) {

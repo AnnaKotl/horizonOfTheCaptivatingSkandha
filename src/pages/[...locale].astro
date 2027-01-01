@@ -8,7 +8,8 @@ import Footer from '../ui/Footer.astro'
 import Flash from '../features/flash/Flash.astro'
 import Personal from '../features/personal/Personal.astro'
 import { profile } from '../content/profile'
-import { locales, localeSegment, type Locale } from '../domain/routes'
+import { privacyCopy } from '../content/privacy'
+import { privacy, locales, localeSegment, type Locale } from '../domain/routes'
 import Contact from '../features/contact/Contact.astro'
 import Hero from '../features/hero/Hero.astro'
 import Portfolio from '../layouts/Portfolio.astro'
@@ -39,7 +40,7 @@ const {
 } = homeContent(locale)
 ---
 
-<Portfolio locale={locale} title={`${text.name} — ${profile.role}`}>
+<Portfolio locale={locale}>
   <Hero role={profile.role} intro={text.intro} cta={text.cta} />
   <Work heading={text.work} projects={projects} />
   <Approach
@@ -48,7 +49,13 @@ const {
     technologies={technologies}
     label={text.technologies}
   />
-  <Contact {text} {channels} {topics} email={profile.email} />
+  <Contact
+    policy={{ href: privacy(locale), label: privacyCopy[locale].link }}
+    {text}
+    {channels}
+    {topics}
+    email={profile.email}
+  />
   <Career {text} {stages} {groups} {cv} role={profile.role} />
   <Personal
     heading={text.personal}

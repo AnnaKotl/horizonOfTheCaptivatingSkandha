@@ -28,6 +28,24 @@ export async function onRequest(ctx) {
   const plans = []
   const observed = {
     prepare(sql) {
+      if (sql.includes('daily_metrics')) {
+        return {
+          bind(...args) {
+            return {
+              async run() {
+                if (setup.metricFault === 'throw') throw Error()
+                if (setup.metricFault === 'stall') return new Promise(() => {})
+                const result = await db
+                  .prepare(sql)
+                  .bind(...args)
+                  .run()
+                if (setup.metricFault === 'lost') throw Error()
+                return result
+              },
+            }
+          },
+        }
+      }
       return {
         bind(...args) {
           const stmt = db.prepare(sql).bind(...args)
@@ -81,18 +99,21 @@ export async function onRequest(ctx) {
   }
   const env = {
     ...ctx.env,
-    DB: setup.measure || setup.fault || setup.plan ? observed : db,
+    DB: setup.measure || setup.fault || setup.plan || setup.metricFault ? observed : db,
+    EVENTS_ENABLED: setup.events ? 'true' : 'false',
     CONTACT_ENABLED: setup.enabled ? 'true' : 'false',
   }
   const start = Date.now()
   const run =
-    setup.offset || setup.source || setup.fault || setup.measure
+    setup.events || setup.offset || setup.source || setup.fault || setup.measure
       ? createContact({
+          permit: () => setup.permit,
           now: () => Date.now() + setup.offset,
           post: async (url, init) => {
             if (setup.fault === 'before') throw Error()
             const t = Date.now()
             const result = await post(url, init)
+            if (setup.revoke) setup.permit = false
             stats.provider = Date.now() - t
             return result
           },
@@ -102,7 +123,15 @@ export async function onRequest(ctx) {
   if (setup.source) request.headers.set('CF-Connecting-IP', setup.source)
   const referrer = request.headers.get('Referer')
   if (referrer && referrer !== env.SITE_ORIGIN + '/') throw Error('Unexpected path in referrer')
-  const result = await run({ request, env })
+  const result = await run({
+    ...ctx,
+    request,
+    env,
+    waitUntil(task) {
+      if (setup.metricFault === 'schedule') throw Error()
+      ctx.waitUntil(task)
+    },
+  })
   stats.total = Date.now() - start
   stats.status = result.status
   const rows = await db

@@ -38,6 +38,7 @@ export function studyContent(project: Project, locale: Locale) {
     role: project.role,
     credit: project.credit,
     headline: project.headline[locale],
+    description: project.description[locale],
     paragraphs: project.paragraphs.map((p) => ({
       result: p.kind === 'result',
       text: fillValues(p.text[locale], locale, facts),

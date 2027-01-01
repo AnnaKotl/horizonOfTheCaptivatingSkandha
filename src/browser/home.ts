@@ -1,3 +1,4 @@
+import { record } from './actions'
 import { navigation, type Position } from './navigation'
 import { hero } from '../features/hero/hero'
 import { Motion } from './motion'
@@ -51,6 +52,7 @@ function mount(position?: Position) {
   const cancel = () => switching?.abort()
   async function translate(url: URL, state: Position, back: boolean) {
     cancel()
+    const observer = record
     const job = new AbortController()
     switching = job
     const link = header!.querySelector('a[hreflang]')!
@@ -75,6 +77,8 @@ function mount(position?: Position) {
       motion.destroy()
       commit()
       mount(state)
+      if (!back && observer === record)
+        record?.({ name: 'locale_change', locale: document.documentElement.lang })
       document.querySelector<HTMLElement>('header [hreflang]')?.focus({ preventScroll: true })
     } catch {
       if (!job.signal.aborted) {

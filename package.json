@@ -18,9 +18,12 @@
     "test:e2e": "playwright test",
     "check:fast": "node scripts/check-context.mjs && npm run format:check && npm run lint && npm run test:unit",
     "check": "npm run check:fast && npm run typecheck && npm run build && node scripts/check-dist.mjs && npm run check:functions",
-    "ci": "npm run check && npm run test:e2e && npm run test:delivery",
+    "ci": "npm run check && npm run test:e2e && npm run test:delivery && npm run test:discovery",
     "check:functions": "node scripts/check-functions.mjs",
-    "test:delivery": "playwright test -c tests/delivery/playwright.config.mjs"
+    "test:delivery": "playwright test -c tests/delivery/playwright.config.mjs",
+    "test:discovery": "node tests/discovery/build.mjs && playwright test -c tests/discovery/playwright.config.mjs",
+    "report:local": "node scripts/report.mjs",
+    "render:og": "node scripts/render-previews.mjs"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
@@ -42,6 +45,10 @@
   "overrides": {
     "miniflare@5.20261217.1": {
       "ws": "8.23.4"
+    },
+    "svgo@4.1.0": {
+      "css-select": "7.0.0",
+      "css-what": "8.1.0"
     }
   }
 }

@@ -74,7 +74,8 @@ export async function reserve(
     .bind(now - lifetime)
   // Observe a stale key before cleanup. A zero-change INSERT is not a rollback.
   const [claimed, read, cleaned] = await db.batch<Row>([insert, lookup, cleanup])
-  if (!claimed?.success || !read?.success || !cleaned?.success) return 'unknown'
+  if (claimed?.success !== true || read?.success !== true || cleaned?.success !== true)
+    return 'unknown'
   const found = read.results[0]
   if (claimed.meta.changes === 0) return found ? previous(found) : 'limited'
   // Reuse the batch readback before allowing any external side effect.
@@ -93,6 +94,6 @@ export async function reserve(
       )
       .bind(state, id, fingerprint, now)
       .run()
-    return result.success && result.meta.changes === 1 ? state : 'unknown'
+    return result.success === true && result.meta.changes === 1 ? state : 'unknown'
   }
 }

@@ -1,3 +1,4 @@
+import { record } from './actions'
 import type { PersonalPosition } from '../features/personal/personal'
 import type { CareerPosition } from '../features/career/stack'
 import type { Reading } from '../features/approach/steps'
@@ -30,13 +31,21 @@ export function localePosition(target: HTMLElement | undefined): SectionState & 
   try {
     const raw = sessionStorage.getItem(key)
     sessionStorage.removeItem(key)
-    if (raw && target) {
+    if (
+      raw &&
+      (target ||
+        (!location.hash &&
+          (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming)?.type ===
+            'navigate'))
+    ) {
       const position = JSON.parse(raw)
       if (
         position.url === location.href &&
         Date.now() - position.time < 15000 &&
         Number.isFinite(position.offset)
-      )
+      ) {
+        record?.({ name: 'locale_change', locale: document.documentElement.lang })
+        if (!target) return { offset: 0 }
         return {
           offset: Math.max(0, position.offset),
           windowTop: Number.isFinite(position.windowTop) ? position.windowTop : undefined,
@@ -45,6 +54,7 @@ export function localePosition(target: HTMLElement | undefined): SectionState & 
           career: position.career,
           personal: position.personal,
         }
+      }
     }
   } catch {
     return { offset: 0 }

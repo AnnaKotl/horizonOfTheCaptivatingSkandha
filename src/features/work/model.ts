@@ -9,6 +9,7 @@ export interface Frame {
   screen: { left: number; top: number; width: number } | undefined
 }
 export interface Study {
+  id: string
   name: string
   slug: string
   role: string

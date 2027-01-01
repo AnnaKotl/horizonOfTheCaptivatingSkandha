@@ -11,6 +11,10 @@
     "uk": "Двомовний магазин за 7 днів",
     "en": "A bilingual store in seven days"
   },
+  "description": {
+    "uk": "Мій фриланс-проєкт для Caviar Berry. Як ми створили двомовний магазин і як я запустила його на чинному домені й зберегла робочу пошту.",
+    "en": "A freelance project for Caviar Berry. How we built a bilingual store and I launched it on the existing domain while keeping email working."
+  },
   "paragraphs": [
     {
       "kind": "team",

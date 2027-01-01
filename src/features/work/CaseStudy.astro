@@ -12,7 +12,13 @@ interface Props {
 const { study, locale, text, others } = Astro.props
 ---
 
-<article lang={locale} class="study" data-case={study.slug} aria-labelledby="case-name">
+<article
+  lang={locale}
+  class="study"
+  data-case={study.slug}
+  data-case-id={study.id}
+  aria-labelledby="case-name"
+>
   <a class="case-back" href={home(locale) + '#work'} data-about={text.approach}>
     <svg
       width="22"

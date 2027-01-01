@@ -54,6 +54,7 @@ export const caseSchema = approved.extend({
   role: text,
   credit: z.enum(['Freelance', 'Echocode']),
   headline: translation,
+  description: translation,
   paragraphs: z
     .array(z.strictObject({ kind: z.enum(['contribution', 'team', 'result']), text: translation }))
     .min(1),

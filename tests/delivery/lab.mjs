@@ -1,3 +1,5 @@
+import { DatabaseSync } from 'node:sqlite'
+import { build } from 'esbuild'
 import { spawn, execFileSync } from 'node:child_process'
 import { createServer } from 'node:http'
 import { once } from 'node:events'
@@ -26,7 +28,7 @@ async function port(server = createServer()) {
   if (!server.listenerCount('request')) server.close()
   return value
 }
-export async function lab() {
+export async function lab({ actions = false } = {}) {
   const cwd = mkdtempSync(join(tmpdir(), 'relief-d1-'))
   const env = {
     PATH: process.env.PATH,
@@ -113,6 +115,13 @@ export async function lab() {
         target,
         readFileSync('tests/delivery/worker.mjs', 'utf8').replace('STUB_ORIGIN', control),
       )
+    const events = join(cwd, 'functions/api/events.ts')
+    if (disabled) cpSync('functions/api/events.ts', events)
+    else
+      writeFileSync(
+        events,
+        readFileSync('tests/delivery/events-worker.mjs', 'utf8').replace('STUB_ORIGIN', control),
+      )
     child = spawn(
       bin,
       [
@@ -193,6 +202,19 @@ export async function lab() {
   }
   try {
     cpSync('dist', join(cwd, 'dist'), { recursive: true })
+    if (actions) {
+      const files = readdirSync(join(cwd, 'dist/_astro'))
+      const entry = files.find((path) => path.includes('astro_type_script') && path.endsWith('.js'))
+      await build({
+        stdin: {
+          contents: "import './tests/delivery/browser.mjs'; import './src/browser/home.ts'",
+          resolveDir: process.cwd(),
+        },
+        bundle: true,
+        format: 'esm',
+        outfile: join(cwd, 'dist/_astro', entry),
+      })
+    }
     cpSync('functions', join(cwd, 'app'), { recursive: true })
     for (const name of ['src/domain', 'src/server', 'migrations'])
       cpSync(name, join(cwd, name), { recursive: true })
@@ -233,6 +255,20 @@ export async function lab() {
       records,
       start,
       close,
+      read(sql, ...args) {
+        const state = join(cwd, 'state')
+        for (const path of readdirSync(state, { recursive: true })) {
+          if (!path.endsWith('.sqlite') || !path.includes('miniflare-D1DatabaseObject')) continue
+          const db = new DatabaseSync(join(state, path), { readOnly: true })
+          try {
+            if (db.prepare("SELECT 1 FROM sqlite_master WHERE name='contact_attempts'").get())
+              return db.prepare(sql).all(...args)
+          } finally {
+            db.close()
+          }
+        }
+        throw Error('Missing local database')
+      },
       mode(value) {
         provider = value
       },

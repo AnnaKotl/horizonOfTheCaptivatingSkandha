@@ -4,6 +4,7 @@ export interface Bindings {
   APP_ENV?: string
   SITE_ORIGIN?: string
   CONTACT_ENABLED?: string
+  EVENTS_ENABLED?: string
   CONTACT_HASH_KEY?: string
   TELEGRAM_BOT_TOKEN?: string
   TELEGRAM_CHAT_ID?: string
@@ -11,6 +12,7 @@ export interface Bindings {
 }
 
 export interface Runtime {
+  permit?: () => boolean
   post: Transport
   now: () => number
 }

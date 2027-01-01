@@ -128,7 +128,7 @@ for (const locale of locales) {
           ] as PerformanceResourceTiming[]
           return {
             early: resources
-              .filter((item) => /^\/(cv|media)\//.test(new URL(item.name).pathname))
+              .filter((item) => /^\/(cv|media|og|api)\//.test(new URL(item.name).pathname))
               .map((item) => item.name),
             transfer: resources.reduce((sum, item) => sum + item.transferSize, 0),
             fonts: resources.filter((item) => item.name.endsWith('.woff2')).length,
@@ -146,7 +146,12 @@ for (const locale of locales) {
         expect(sizes.loaded).toEqual(['loaded', 'loaded'])
         expect(sizes.early).toEqual([])
         expect(sizes.scripts).toBe(1)
-        await expect(page.locator('script:not([src])')).toHaveCount(0)
+        const inline = page.locator('script:not([src])')
+        await expect(inline).toHaveCount(1)
+        await expect(inline).toHaveAttribute('type', 'application/ld+json')
+        expect(JSON.parse((await inline.textContent()) ?? '')['@graph'][0]['@type']).toBe(
+          'ProfilePage',
+        )
         expect(sizes.posters).toBe(1)
         expect(sizes.overflow).toBe(0)
         expect(assets.filter((url) => url.endsWith('.woff2'))).toHaveLength(2)

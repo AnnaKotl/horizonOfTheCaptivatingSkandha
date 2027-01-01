@@ -30,5 +30,5 @@ jobs:
         run: test "$(npm --version)" = "$(node -p 'require("./package.json").engines.npm')"
       - run: npm ci --ignore-scripts
       - run: npx playwright install --with-deps chromium --only-shell
-      - name: Verify the static build, Pages Function and local D1 delivery
+      - name: Verify closed and synthetic builds, delivery and local D1 metrics
         run: npm run ci

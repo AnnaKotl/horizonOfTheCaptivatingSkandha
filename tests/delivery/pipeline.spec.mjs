@@ -41,6 +41,8 @@ test.beforeEach(async ({ server }) => {
   server.mode('sent')
   Object.assign(server.setup, {
     enabled: true,
+    events: false,
+    permit: false,
     source: undefined,
     offset: 0,
     measure: false,
@@ -409,6 +411,8 @@ for (const intermediate of ['disabled', 'lost']) {
     'browser returns to an uncertain draft after another ' + intermediate + ' submission',
     async ({ server, page }) => {
       const submit = await compose(server, page, 'uk')
+      server.setup.events = true
+      server.setup.permit = true
       server.setup.fault = 'lost'
       const feedback = page.locator('.line p')
       await submit.click()
@@ -440,6 +444,7 @@ for (const intermediate of ['disabled', 'lost']) {
       expect.soft(server.calls.length).toBe(intermediate === 'disabled' ? 1 : 2)
       expect.soft(final.headers()['idempotency-check']).toBe('1')
       expect(final.postDataJSON().locale).toBe('uk')
+      expect(server.read('SELECT name FROM daily_metrics')).toEqual([])
     },
   )
 }

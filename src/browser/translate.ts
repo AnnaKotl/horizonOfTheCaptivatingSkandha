@@ -1,3 +1,4 @@
+import { readHead } from './head'
 import { home, type Locale } from '../domain/routes'
 import { sections } from '../domain/sections'
 
@@ -40,9 +41,10 @@ async function load(locale: Locale, signal: AbortSignal) {
 export async function translation(url: URL, signal: AbortSignal) {
   const locale = url.pathname.startsWith('/en/') ? 'en' : 'uk'
   const page = await load(locale, signal)
+  const applyHead = readHead(page.head, locale)
   return () => {
     document.documentElement.lang = locale
-    document.title = page.title
+    applyHead()
     const body = document.importNode(page.body, true)
     document.body.replaceWith(body)
   }

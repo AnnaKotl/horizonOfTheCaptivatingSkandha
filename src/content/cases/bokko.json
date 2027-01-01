@@ -11,6 +11,10 @@
     "uk": "Від торгів до підписання договору",
     "en": "From bidding to a signed lease"
   },
+  "description": {
+    "uk": "В Echocode я веду розробку бекенду Bokko. Як наша команда узгодила підписання договору в застосунках орендаря та власника.",
+    "en": "I lead backend development for Bokko at Echocode. See how our team kept lease signing in sync across the tenant and landlord apps."
+  },
   "paragraphs": [
     {
       "kind": "contribution",

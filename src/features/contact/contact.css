@@ -498,3 +498,15 @@
     border: 3px double Highlight;
   }
 }
+.policy-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 0.9375rem;
+  color: #d0d4d8;
+  text-decoration: underline;
+  text-underline-offset: 0.24em;
+}
+.policy-link:is(:focus-visible, :hover) {
+  color: white;
+}

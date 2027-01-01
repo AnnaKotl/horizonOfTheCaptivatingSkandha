@@ -11,6 +11,10 @@
     "uk": "Два сайти з єдиною аналітикою заявок",
     "en": "One view of enquiries across two sites"
   },
+  "description": {
+    "uk": "Я керувала розробкою двох сайтів Echocode. Як я об’єднала їх спільним бекендом, адмінкою та аналітикою заявок.",
+    "en": "I led development of two Echocode websites. Here’s how I built a shared backend and admin panel to track enquiries from both sites."
+  },
   "paragraphs": [
     {
       "kind": "contribution",

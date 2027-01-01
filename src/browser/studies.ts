@@ -1,3 +1,5 @@
+import { record } from './actions'
+import { readHead } from './head'
 import type { Motion } from './motion'
 import type { Approach } from '../features/approach/approach'
 import { alternate, casePath, home, type Locale } from '../domain/routes'
@@ -60,7 +62,14 @@ export function studies(
   const index = work?.querySelector<HTMLElement>('.work-index')
   const direct = document.querySelector<HTMLElement>('main > [data-case]')
   const refresh = index ? mosaic(index, reduced) : undefined
-  const title = document.title
+  let restoreHead: (() => void) | undefined
+  if (!direct) {
+    try {
+      restoreHead = readHead(document.head, locale)
+    } catch {
+      /* Keep static links and form available. */
+    }
+  }
   const transferred = receive()
   let request: AbortController | undefined
   let visit: Visit | undefined
@@ -94,7 +103,14 @@ export function studies(
     }
     language.href = casePath(alternate(locale), entry.slug)
     album = gallery(node, reduced, entry.selection, save)
-    if (direct && transferred.visit) save()
+    if (direct && transferred.visit) {
+      save()
+      if (
+        (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming)?.type ===
+        'navigate'
+      )
+        record?.({ name: 'locale_change', locale })
+    }
   }
   function restore(origin: Origin) {
     if (origin.about && interview) {
@@ -142,7 +158,7 @@ export function studies(
     index.hidden = false
     article = undefined
     work.setAttribute('aria-labelledby', 'work-title')
-    document.title = title
+    restoreHead?.()
     language.href = home(alternate(locale))
     visit = undefined
     refresh?.()
@@ -167,6 +183,7 @@ export function studies(
   async function open(link: HTMLAnchorElement, existing?: Visit) {
     if (!work || !index) return
     cancel()
+    const observer = record
     const pending = new AbortController()
     request = pending
     const slug = link.dataset.study!
@@ -179,6 +196,7 @@ export function studies(
     const aboutOffset = section ? -section.getBoundingClientRect().top : undefined
     work.setAttribute('aria-busy', 'true')
     try {
+      if (!restoreHead) throw Error('Missing original page metadata')
       const key = existing?.selection.current ?? initial
       const src = key && link.dataset.full ? JSON.parse(link.dataset.full)[key] : undefined
       const preload = src ? new Image() : null
@@ -227,7 +245,7 @@ export function studies(
         history.pushState({ study: entry }, '', casePath(locale, slug))
       }
       history.scrollRestoration = 'manual'
-      document.title = page.title
+      page.applyHead()
       if (!reduced.matches && !existing && !about) endFade = fadeIndex(index, link, y)
       else index.hidden = true
       work.append(node)
@@ -235,6 +253,13 @@ export function studies(
       mount(node, entry)
       work.scrollIntoView({ behavior: 'instant' })
       node.querySelector<HTMLElement>('#case-name')!.focus({ preventScroll: true })
+      if (!existing && observer === record)
+        record?.({
+          name: 'case_open',
+          locale,
+          caseId: node.dataset.caseId,
+          source: about ? 'approach' : 'gallery',
+        })
       if (!reduced.matches && !existing) unfold(node, about ? undefined : rect, entry.right)
     } catch {
       if (!pending.signal.aborted) {

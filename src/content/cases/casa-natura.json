@@ -11,6 +11,10 @@
     "uk": "Від ідеї до готового магазину за місяць",
     "en": "From concept to a working store in a month"
   },
+  "description": {
+    "uk": "Як у команді Echocode я спроєктувала шлях покупця в магазині Casa Natura від вибору засобів за ароматом до оплати.",
+    "en": "How I designed the shopping flow for Casa Natura at Echocode, from choosing products by scent to paying for an order."
+  },
   "paragraphs": [
     {
       "kind": "contribution",

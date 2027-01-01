@@ -39,14 +39,22 @@ export async function readJson(message: Request | Response, maxBytes: number, si
   }
 }
 
-export async function readBody(request: Request, timeout = 5000) {
+export function acceptsJson(request: Request) {
+  return (
+    /^application\/json(?:\s*;\s*charset\s*=\s*(?:utf-8|"utf-8"))?$/i.test(
+      request.headers.get('Content-Type') ?? '',
+    ) && !request.headers.has('Content-Encoding')
+  )
+}
+
+export async function readBody(request: Request, timeout = 5000, maxBytes = 8192) {
   const controller = new AbortController()
   const abort = () => controller.abort()
   if (request.signal.aborted) return 408
   request.signal.addEventListener('abort', abort, { once: true })
   const timer = setTimeout(abort, timeout)
   try {
-    return await readJson(request, 8192, controller.signal)
+    return await readJson(request, maxBytes, controller.signal)
   } finally {
     clearTimeout(timer)
     request.signal.removeEventListener('abort', abort)
@@ -82,7 +90,7 @@ export function sourceAddress(raw: string | null) {
 }
 
 // A bounded, per-isolate load shedder. The shared business limit lives in D1.
-export function ingress() {
+export function ingress(limit = 120) {
   let until = 0,
     total = 0
   return (now: number) => {
@@ -90,6 +98,6 @@ export function ingress() {
       until = now + 10000
       total = 0
     }
-    return ++total <= 120
+    return ++total <= limit
   }
 }

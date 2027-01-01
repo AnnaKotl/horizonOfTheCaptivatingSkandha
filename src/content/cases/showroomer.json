@@ -11,6 +11,10 @@
     "uk": "Бекенд і адмінка для мапи шоурумів",
     "en": "A backend and admin panel for a showroom map"
   },
+  "description": {
+    "uk": "Як у команді Echocode ми визначили межі першої версії Showroomer і я розробила бекенд та адмінку для мапи шоурумів.",
+    "en": "How our team at Echocode scoped the first version of Showroomer and I built the backend and admin panel for its showroom map."
+  },
   "paragraphs": [
     {
       "kind": "team",
